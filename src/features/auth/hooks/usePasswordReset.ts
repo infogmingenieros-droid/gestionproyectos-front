@@ -22,7 +22,6 @@ export function usePasswordReset(mode: PasswordMode) {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
   const [token] = useState(() =>
     new URLSearchParams(location.hash.slice(1)).get("token"),
   );
@@ -64,10 +63,10 @@ export function usePasswordReset(mode: PasswordMode) {
       });
       return;
     }
-    if (password.length < 12 || password !== confirmation) {
+    if (password.length < 6 || password !== confirmation) {
       const text =
-        password.length < 12
-          ? "La contraseña debe tener al menos 12 caracteres"
+        password.length < 6
+          ? "La contraseña debe tener al menos 6 caracteres"
           : "Las contraseñas no coinciden";
       addToast({ icon: "error", title: "Revisa la contraseña", message: text });
       return;
@@ -81,10 +80,14 @@ export function usePasswordReset(mode: PasswordMode) {
       };
       await validatePassword(mode, payload);
       const result = await savePassword(mode, payload);
-      setMessage(result.detail);
+      addToast({
+        icon: "success",
+        title: activation ? "Cuenta activada" : "Contraseña actualizada",
+        message: result.detail,
+      });
       setPassword("");
       setConfirmation("");
-      navigate(location.pathname, { replace: true });
+      navigate("/", { replace: true });
     } catch (failure) {
       addToast({
         icon: "error",
@@ -104,7 +107,6 @@ export function usePasswordReset(mode: PasswordMode) {
     confirmation,
     setConfirmation,
     busy,
-    message,
     details,
     loading,
     submit,

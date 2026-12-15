@@ -40,23 +40,32 @@ export interface SessionProfileUpdatePayload {
   password?: string;
 }
 
+export type AccountStatus = "active" | "pending_activation" | "inactive";
+
 export interface Account {
   id: number;
   name: string;
   email: string;
   role: string;
   active: boolean;
+  account_status: AccountStatus;
   all_areas: boolean;
   areas: SessionArea[];
-  delivery_status: string;
+  delivery_status: string | null;
+  is_blocked: boolean;
+  blocked_until: string | null;
 }
+
+export type RecoveryStatus = "resolved" | "pending";
 
 export interface RecoveryRequest {
   id: number;
+  account_id: number;
   name: string;
   email: string;
   requested_at: string;
-  resolved_at?: string | null;
+  resolved_at: string | null;
+  status: RecoveryStatus;
 }
 
 export interface DetailResult {

@@ -1,11 +1,11 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useRecoveryRequests } from "./useRecoveryRequests";
 import UserIcon from "../../../shared/icons/user/UserIcon";
 import AtIcon from "../../../shared/icons/AtIcon";
+import ActivityIcon from "../../../shared/icons/ActivityIcon";
 import ClockIcon from "../../../shared/icons/ClockIcon";
-import DotsIcon from "../../../shared/icons/actions/DotsIcon";
 import SearchIcon from "../../../shared/icons/actions/SearchIcon";
-import SendIcon from "../../../shared/icons/actions/SendIcon";
+import Avatar from "../../../shared/components/Avatar/Avatar";
 import Input from "../../../shared/components/Input/Input";
 import SectionHeader from "../../layout/SectionHeader/SectionHeader";
 import Table, {
@@ -15,49 +15,43 @@ import type { RecoveryRequest } from "../../../core/interfaces/auth.interface";
 
 export default function RecoveryRequestsPage() {
   const [searchInput, setSearchInput] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
-  const { requests, busy, issueReset, isLoading } = useRecoveryRequests({
-    search: appliedSearch || undefined,
+  const { requests, isLoading } = useRecoveryRequests({
+    search: searchInput.trim() || undefined,
   });
-  const hasFilters = appliedSearch !== "";
-
-  const applyFilters = (e: React.FormEvent) => {
-    e.preventDefault();
-    setAppliedSearch(searchInput.trim());
-  };
-
-  const clearFilters = () => {
-    setSearchInput("");
-    setAppliedSearch("");
-  };
+  const hasFilters = searchInput.trim() !== "";
 
   const columns: TableColumn<RecoveryRequest>[] = [
     {
       key: "name",
-      header: "Solicitante",
+      header: "Usuario",
       icon: UserIcon,
+      headerClassName: "w-64",
+      cellClassName: "w-64",
       render: (entry) => (
-        <span className="flex items-center min-w-0 line-clamp-1">
-          {entry.name}
-        </span>
+        <div className="flex items-center gap-2 min-w-0">
+          <Avatar name={entry.name} size="sm" className="rounded-full" />
+          <span className="truncate">{entry.name}</span>
+        </div>
       ),
     },
     {
       key: "email",
       header: "Correo",
       icon: AtIcon,
+      headerClassName: "w-64",
+      cellClassName: "w-64",
       render: (entry) => (
-        <span className="flex items-center min-w-0 line-clamp-1">
-          {entry.email}
-        </span>
+        <span className="truncate block">{entry.email}</span>
       ),
     },
     {
       key: "requested_at",
-      header: "Solicitada",
+      header: "Solicitado",
       icon: ClockIcon,
+      headerClassName: "w-48",
+      cellClassName: "w-48",
       render: (entry) => (
-        <span className="flex items-center min-w-0 line-clamp-1">
+        <span className="truncate block">
           {new Date(entry.requested_at).toLocaleString("es-PE")}
         </span>
       ),
@@ -65,27 +59,19 @@ export default function RecoveryRequestsPage() {
     {
       key: "status",
       header: "Estado",
+      icon: ActivityIcon,
+      headerClassName: "w-32",
+      cellClassName: "w-32",
       render: (entry) => (
-        <span className="flex items-center min-w-0 line-clamp-1">
-          {entry.resolved_at ? "Resuelta" : "Pendiente"}
-        </span>
-      ),
-    },
-    {
-      key: "actions",
-      header: "Acciones",
-      icon: DotsIcon,
-      cellClassName: "w-16",
-      render: (entry) => (
-        <button
-          type="button"
-          disabled={busy || Boolean(entry.resolved_at)}
-          onClick={() => issueReset(entry.id)}
-          title="Verificar y enviar"
-          className="rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800"
+        <span
+          className={`truncate block ${
+            entry.status === "resolved"
+              ? "text-emerald-500"
+              : "text-amber-500"
+          }`}
         >
-          <SendIcon className="size-4" />
-        </button>
+          {entry.status === "resolved" ? "Restablecida" : "Pendiente"}
+        </span>
       ),
     },
   ];
@@ -95,12 +81,9 @@ export default function RecoveryRequestsPage() {
       className="min-h-full text-neutral-700 dark:text-neutral-100"
       id="main-content"
     >
-      <SectionHeader title="Solicitudes de recuperación" />
+      <SectionHeader title="Recuperaciones" />
 
-      <form
-        onSubmit={applyFilters}
-        className="flex flex-wrap items-center gap-2 mb-6"
-      >
+      <div className="flex flex-wrap items-center gap-2 mb-6">
         <h2 className="m-0 mr-auto text-sm text-neutral-700 dark:text-neutral-100">
           Solicitudes{" "}
           <span className="text-neutral-600 dark:text-neutral-400">
@@ -119,24 +102,7 @@ export default function RecoveryRequestsPage() {
             className="pl-8!"
           />
         </div>
-
-        <button
-          type="submit"
-          className="bg-neutral-800 text-neutral-100 hover:bg-neutral-700 px-3 py-1.5 text-xs rounded-md dark:bg-neutral-100 dark:text-neutral-700 dark:hover:bg-neutral-200"
-        >
-          Buscar solicitud
-        </button>
-
-        {hasFilters && (
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="text-xs text-neutral-700 hover:text-neutral-700 px-2 py-1.5 rounded-md hover:bg-neutral-100 dark:text-neutral-300 dark:hover:text-neutral-100 dark:hover:bg-neutral-800"
-          >
-            Limpiar
-          </button>
-        )}
-      </form>
+      </div>
 
       <Table
         columns={columns}
@@ -147,7 +113,7 @@ export default function RecoveryRequestsPage() {
         emptyMessage={
           hasFilters
             ? "Sin solicitudes para los filtros aplicados."
-            : "No hay solicitudes."
+            : "No hay solicitudes de recuperación."
         }
       />
     </main>

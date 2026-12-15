@@ -14,6 +14,7 @@ import {
 } from "../../../core/api/httpClient";
 import type {
   Account,
+  AccountStatus,
   SessionArea,
 } from "../../../core/interfaces/auth.interface";
 import { useAuth } from "../../../hooks/useAuth";
@@ -21,7 +22,7 @@ import { useToast } from "../../../hooks/useToast";
 
 export interface AccountFilters {
   search?: string;
-  active?: boolean;
+  status?: AccountStatus;
 }
 
 export function useActiveAreas() {
@@ -39,7 +40,7 @@ export function useActiveAreas() {
 }
 
 export function useAccounts(filters: AccountFilters = {}) {
-  const { search = "", active } = filters;
+  const { search = "", status } = filters;
   const { addToast } = useToast();
   const queryClient = useQueryClient();
 
@@ -84,14 +85,15 @@ export function useAccounts(filters: AccountFilters = {}) {
       queryClient.invalidateQueries({ queryKey: ["accounts"] });
       addToast({
         icon: "success",
-        title: "Cuenta desbloqueada",
+        title: "Acceso desbloqueado",
         message: result.detail,
       });
     },
     onError: (failure) => {
+      const notBlocked = failure instanceof ApiError && failure.status === 409;
       addToast({
-        icon: "error",
-        title: "No se pudo desbloquear",
+        icon: notBlocked ? "alert" : "error",
+        title: notBlocked ? "Sin bloqueo activo" : "No se pudo desbloquear",
         message: errorText(failure),
       });
     },
@@ -100,14 +102,14 @@ export function useAccounts(filters: AccountFilters = {}) {
   const visibleAccounts = useMemo(() => {
     const term = search.trim().toLowerCase();
     return accounts.filter((account) => {
-      if (active !== undefined && account.active !== active) return false;
+      if (status !== undefined && account.account_status !== status) return false;
       if (!term) return true;
       return (
         account.name.toLowerCase().includes(term) ||
         account.email.toLowerCase().includes(term)
       );
     });
-  }, [accounts, search, active]);
+  }, [accounts, search, status]);
 
   const reload = async () => {
     await Promise.all([refetchAccounts(), refetchAreas()]);

@@ -163,13 +163,6 @@ export async function listRecoveryRequests(): Promise<RecoveryRequest[]> {
   return listAll<RecoveryRequest>("auth/admin/recovery-requests/");
 }
 
-export async function issueReset(requestId: number): Promise<DetailResult> {
-  const { data } = await httpClient.post<DetailResult>(
-    `auth/admin/recovery-requests/${requestId}/issue/`,
-  );
-  return data;
-}
-
 export const authService = {
   getUser: getSessionUser,
   subscribe: subscribeSession,
@@ -204,5 +197,4 @@ export const authService = {
   unlockAccount,
   createInvitation,
   listRecoveryRequests,
-  issueReset,
 };

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import InvitationModal from "./InvitationModal/InvitationModal";
 import { useAccounts } from "./useAccounts";
@@ -14,6 +14,7 @@ import SendIcon from "../../../shared/icons/actions/SendIcon";
 import KeyIcon from "../../../shared/icons/KeyIcon";
 import HourglassIcon from "../../../shared/icons/HourglassIcon";
 import Button from "../../../shared/components/Button/Button";
+import Avatar from "../../../shared/components/Avatar/Avatar";
 import SectionHeader from "../../layout/SectionHeader/SectionHeader";
 import Table, {
   type TableColumn,
@@ -21,43 +22,36 @@ import Table, {
 import Input from "../../../shared/components/Input/Input";
 import Select from "../../../shared/components/Select/Select";
 import { roleLabel } from "../../auth/roles";
-import type { Account } from "../../../core/interfaces/auth.interface";
+import type {
+  Account,
+  AccountStatus,
+} from "../../../core/interfaces/auth.interface";
 
-function emailStatus(
-  account: Account,
-): { text: string; className: string } | null {
-  if (account.active) return null;
-  if (account.delivery_status === "accepted")
+function accountStatusDisplay(account: Account): {
+  text: string;
+  className: string;
+} {
+  if (account.active)
     return {
-      text: "Correo enviado",
-      className: "text-neutral-500 dark:text-neutral-400",
+      text: "Activo",
+      className: "text-emerald-500",
     };
   if (account.delivery_status === "failed")
     return {
-      text: "Correo rechazado",
+      text: "Rechazado",
       className: "text-red-600 dark:text-red-400",
     };
-  if (account.delivery_status === "unknown")
-    return {
-      text: "Correo sin confirmar",
-      className: "text-amber-600 dark:text-amber-400",
-    };
-  if (account.delivery_status === "sending")
-    return {
-      text: "Enviando correo",
-      className: "text-blue-600 dark:text-blue-400",
-    };
   return {
-    text: "Sin correo enviado",
-    className: "text-neutral-500 dark:text-neutral-400",
+    text: "Pendiente",
+    className: "text-amber-500",
   };
 }
 
 export default function AccountsPage() {
   const [searchInput, setSearchInput] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
-  const [activeInput, setActiveInput] = useState("");
-  const [appliedActive, setAppliedActive] = useState<boolean | undefined>(
+  const [statusInput, setStatusInput] = useState("");
+  const [appliedStatus, setAppliedStatus] = useState<AccountStatus | undefined>(
     undefined,
   );
   const {
@@ -72,11 +66,11 @@ export default function AccountsPage() {
     isLoading,
   } = useAccounts({
     search: appliedSearch || undefined,
-    active: appliedActive,
+    status: appliedStatus,
   });
   const [inviting, setInviting] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const hasFilters = appliedSearch !== "" || appliedActive !== undefined;
+  const hasFilters = appliedSearch !== "" || appliedStatus !== undefined;
 
   useEffect(() => {
     if (searchParams.get("nuevo") !== "invitar") return;
@@ -96,14 +90,16 @@ export default function AccountsPage() {
   const applyFilters = (e: React.FormEvent) => {
     e.preventDefault();
     setAppliedSearch(searchInput.trim());
-    setAppliedActive(activeInput === "" ? undefined : activeInput === "true");
+    setAppliedStatus(
+      statusInput === "" ? undefined : (statusInput as AccountStatus),
+    );
   };
 
   const clearFilters = () => {
     setSearchInput("");
     setAppliedSearch("");
-    setActiveInput("");
-    setAppliedActive(undefined);
+    setStatusInput("");
+    setAppliedStatus(undefined);
   };
 
   const columns: TableColumn<Account>[] = [
@@ -111,16 +107,21 @@ export default function AccountsPage() {
       key: "name",
       header: "Cuenta",
       icon: UserIcon,
+      headerClassName: "w-56",
+      cellClassName: "w-56",
       render: (account) => (
-        <span className="flex items-center min-w-0 line-clamp-1">
-          {account.name}
-        </span>
+        <div className="flex items-center gap-2 min-w-0">
+          <Avatar name={account.name} size="sm" className="rounded-full" />
+          <span className="truncate">{account.name}</span>
+        </div>
       ),
     },
     {
       key: "email",
       header: "Correo",
       icon: AtIcon,
+      headerClassName: "w-60",
+      cellClassName: "w-60",
       render: (account) => (
         <span className="flex items-center min-w-0 line-clamp-1">
           {account.email}
@@ -131,6 +132,8 @@ export default function AccountsPage() {
       key: "areas",
       header: "Áreas",
       icon: StackIcon,
+      headerClassName: "w-44",
+      cellClassName: "w-44",
       render: (account) => (
         <span className="flex items-center min-w-0 line-clamp-1">
           {account.all_areas
@@ -145,6 +148,8 @@ export default function AccountsPage() {
       key: "role",
       header: "Rol",
       icon: AdminIcon,
+      headerClassName: "w-32",
+      cellClassName: "w-32",
       render: (account) => (
         <span className="flex items-center min-w-0 line-clamp-1">
           {roleLabel(account.role)}
@@ -155,22 +160,13 @@ export default function AccountsPage() {
       key: "active",
       header: "Estado",
       icon: ActivityIcon,
+      headerClassName: "w-28",
+      cellClassName: "w-28",
       render: (account) => {
-        const email = emailStatus(account);
+        const status = accountStatusDisplay(account);
         return (
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span
-              className={`line-clamp-1 ${
-                account.active ? "text-emerald-500" : "text-amber-500"
-              }`}
-            >
-              {account.active ? "Activa" : "Pendiente"}
-            </span>
-            {email && (
-              <span className={`line-clamp-1 ${email.className}`}>
-                {email.text}
-              </span>
-            )}
+          <span className={`line-clamp-1 ${status.className}`}>
+            {status.text}
           </span>
         );
       },
@@ -179,39 +175,58 @@ export default function AccountsPage() {
       key: "actions",
       header: "Acciones",
       icon: DotsIcon,
+      headerClassName: "w-24",
       cellClassName: "w-24",
-      render: (account) => (
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            disabled={busy || account.active}
-            aria-busy={resendingId === account.id ? "true" : undefined}
-            aria-label="Reenviar invitación"
-            onClick={() => resendInvitation(account.id)}
-            className="rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800"
-          >
-            {resendingId === account.id ? (
-              <HourglassIcon className="size-4" />
-            ) : (
-              <SendIcon className="size-4" />
-            )}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            aria-busy={unlockingId === account.id ? "true" : undefined}
-            aria-label="Desbloquear cuenta"
-            onClick={() => unlockAccount(account.id)}
-            className="rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800"
-          >
-            {unlockingId === account.id ? (
-              <HourglassIcon className="size-4" />
-            ) : (
-              <KeyIcon className="size-4" />
-            )}
-          </button>
-        </div>
-      ),
+      render: (account) => {
+        const canResend = account.account_status === "pending_activation";
+        const canUnlock = account.is_blocked;
+        return (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              disabled={busy || !canResend}
+              aria-busy={resendingId === account.id ? "true" : undefined}
+              aria-label="Reenviar invitación de activación"
+              title={
+                canResend
+                  ? "Reenviar invitación de activación"
+                  : "Solo disponible para cuentas pendientes de activación"
+              }
+              onClick={() => resendInvitation(account.id)}
+              className="rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800"
+            >
+              {resendingId === account.id ? (
+                <HourglassIcon className="size-4" />
+              ) : (
+                <SendIcon className="size-4" />
+              )}
+            </button>
+            <button
+              type="button"
+              disabled={busy || !canUnlock}
+              aria-busy={unlockingId === account.id ? "true" : undefined}
+              aria-label={
+                canUnlock
+                  ? "Desbloquear acceso"
+                  : "La cuenta no está bloqueada"
+              }
+              title={
+                canUnlock
+                  ? "Desbloquear acceso"
+                  : "La cuenta no está bloqueada"
+              }
+              onClick={() => unlockAccount(account.id)}
+              className="rounded-md p-1.5 text-neutral-600 hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent dark:text-neutral-300 dark:hover:bg-neutral-800"
+            >
+              {unlockingId === account.id ? (
+                <HourglassIcon className="size-4" />
+              ) : (
+                <KeyIcon className="size-4" />
+              )}
+            </button>
+          </div>
+        );
+      },
     },
   ];
 
@@ -251,12 +266,13 @@ export default function AccountsPage() {
           />
         </div>
         <Select
-          value={activeInput}
-          onChange={(e) => setActiveInput(e.target.value)}
+          value={statusInput}
+          onChange={(e) => setStatusInput(e.target.value)}
         >
           <option value="">Todas</option>
-          <option value="true">Activas</option>
-          <option value="false">Pendientes</option>
+          <option value="active">Activos</option>
+          <option value="pending_activation">Pendientes</option>
+          <option value="inactive">Desactivadas</option>
         </Select>
         <Button type="submit">Buscar cuenta</Button>
         {hasFilters && (

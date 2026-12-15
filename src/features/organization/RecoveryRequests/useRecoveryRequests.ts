@@ -1,12 +1,7 @@
 import { useMemo } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  issueReset,
-  listRecoveryRequests,
-} from "../../../core/services/authService";
-import { errorText } from "../../../core/api/httpClient";
+import { useQuery } from "@tanstack/react-query";
+import { listRecoveryRequests } from "../../../core/services/authService";
 import type { RecoveryRequest } from "../../../core/interfaces/auth.interface";
-import { useToast } from "../../../hooks/useToast";
 
 export interface RecoveryRequestFilters {
   search?: string;
@@ -14,31 +9,10 @@ export interface RecoveryRequestFilters {
 
 export function useRecoveryRequests(filters: RecoveryRequestFilters = {}) {
   const { search = "" } = filters;
-  const { addToast } = useToast();
-  const queryClient = useQueryClient();
 
   const { data: requests = [], isLoading } = useQuery<RecoveryRequest[]>({
     queryKey: ["recovery-requests"],
     queryFn: listRecoveryRequests,
-  });
-
-  const resetMutation = useMutation({
-    mutationFn: (requestId: number) => issueReset(requestId),
-    onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: ["recovery-requests"] });
-      addToast({
-        icon: "success",
-        title: "Enlace generado",
-        message: result.detail,
-      });
-    },
-    onError: (failure) => {
-      addToast({
-        icon: "error",
-        title: "No se pudo generar",
-        message: errorText(failure),
-      });
-    },
   });
 
   const visibleRequests = useMemo(() => {
@@ -54,7 +28,5 @@ export function useRecoveryRequests(filters: RecoveryRequestFilters = {}) {
   return {
     isLoading,
     requests: visibleRequests,
-    busy: resetMutation.isPending,
-    issueReset: resetMutation.mutateAsync,
   };
 }
