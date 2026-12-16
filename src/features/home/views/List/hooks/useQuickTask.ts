@@ -11,6 +11,7 @@ import type {
 } from "../../../../../core/interfaces/task.interface";
 import { quickTaskState } from "../utils/quickTaskState";
 import { labelSelection } from "../../../utils/labelSelection";
+import { taskCreationStart } from "../../../shared/task-fields/taskDates";
 
 const fields = {
   name: "task-name",
@@ -69,6 +70,18 @@ export function useQuickTask(
       );
       return false;
     }
+    const min = taskCreationStart(project.start_date, parent?.start_date);
+    const max = parent?.due_date ?? project.end_date ?? "";
+    if (max && min > max) {
+      setError("El periodo del proyecto no admite nuevas tareas.");
+      return false;
+    }
+    if (dueDate && (dueDate < min || (max && dueDate > max))) {
+      setErrors({
+        "task-due": "La fecha límite debe quedar dentro del periodo permitido.",
+      });
+      return false;
+    }
     pending.current = true;
     setBusy(true);
     setErrors({});
@@ -80,6 +93,7 @@ export function useQuickTask(
         parent_id: parent?.id ?? null,
         reason: "",
         priority,
+        start_date: min,
         due_date: dueDate || null,
         ...labelSelection(labels),
         ...(project.permissions.manage ? { responsible_ids: responsible } : {}),

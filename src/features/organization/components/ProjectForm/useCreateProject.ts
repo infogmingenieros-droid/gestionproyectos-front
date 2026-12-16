@@ -33,6 +33,7 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
     queryKey: ["areas"],
     queryFn: listAreas,
     enabled: isAdmin,
+    staleTime: 0,
     select: (data) =>
       Array.isArray(data) ? data.filter((area) => area.active) : [],
   });
@@ -111,7 +112,16 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!isAdmin || !name.trim() || saveMutation.isPending) return;
+    if (!isAdmin || saveMutation.isPending) return;
+
+    if (!name.trim()) {
+      addToast({
+        icon: "error",
+        title: "Nombre requerido",
+        message: "Por favor escribe un nombre para el proyecto.",
+      });
+      return;
+    }
 
     if (!areaId) {
       addToast({

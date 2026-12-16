@@ -51,7 +51,29 @@ export function usePanel(projectId: number) {
     },
     updateArea: (areaId: number | null) =>
       save.mutate({ area_ids: areaId ? [areaId] : [] }),
-    updateEndDate: (value: string) =>
-      save.mutate({ end_date: value || null }),
+    updateStartDate: (value: string, endDate?: string | null) => {
+      if (value && endDate && value > endDate.slice(0, 10)) {
+        addToast({
+          icon: "alert",
+          title: "Fecha de inicio inválida",
+          message: "El inicio no puede ser posterior a la fecha límite.",
+        });
+        return false;
+      }
+      save.mutate({ start_date: value || null });
+      return true;
+    },
+    updateEndDate: (value: string, startDate?: string | null) => {
+      if (value && startDate && value < startDate.slice(0, 10)) {
+        addToast({
+          icon: "alert",
+          title: "Fecha límite inválida",
+          message: "La fecha límite no puede ser anterior al inicio.",
+        });
+        return false;
+      }
+      save.mutate({ end_date: value || null });
+      return true;
+    },
   };
 }

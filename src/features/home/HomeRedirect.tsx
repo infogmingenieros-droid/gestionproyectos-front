@@ -2,6 +2,7 @@ import { Link, Navigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { projectPath } from "../../routes";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
+import ProjectsIcon from "../../shared/icons/ProjectsIcon";
 import { useProjects } from "./hooks/useProjects";
 import { readLastProject } from "./utils/lastProject";
 
@@ -22,7 +23,7 @@ export default function HomeRedirect() {
     <div className="flex min-h-full items-center justify-center p-6 text-sm text-neutral-500 dark:text-neutral-400">
       <div className="flex max-w-md flex-col items-center text-center">
         <EmptyState
-          iconName="projects"
+          icon={ProjectsIcon}
           message="Sin proyectos asignados. Aún no formas parte de ningún proyecto. Puedes revisar las ofertas disponibles en Publicaciones o solicitar al administrador que te añada."
         />
         <Link

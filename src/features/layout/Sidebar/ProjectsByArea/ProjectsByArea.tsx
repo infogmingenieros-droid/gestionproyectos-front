@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router";
 import Avatar from "../../../../shared/components/Avatar/Avatar";
 import { projectPath } from "../../../../routes";
-import ChevronDownIcon from "../../../../shared/icons/nav/ChevronIcon";
 import ListIcon from "../../../../shared/icons/nav/ListIcon";
+import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
+import ProjectForm from "../../../organization/components/ProjectForm/ProjectForm";
 import { useProjectsByArea } from "./useProjectsByArea";
 import NavEmptyState from "../../../../shared/states/NavEmptyState/NavEmptyState";
 import type { ProjectSummary } from "../../../../core/interfaces/project.interface";
@@ -42,8 +43,9 @@ function ProjectLink({
 }
 
 export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
-  const { groups, projects, grouped, isLoading } = useProjectsByArea();
+  const { groups, projects, grouped, isAdmin, isLoading } = useProjectsByArea();
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
+  const [creatingAreaId, setCreatingAreaId] = useState<number | null>(null);
 
   if (isLoading) return null;
 
@@ -70,53 +72,63 @@ export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
   }
 
   return (
-    <ul className="flex flex-col gap-0.5">
-      {groups.map((area) => {
-        const hasActive = area.projects.some((project) =>
-          isProjectActive(project.id, currentPath),
-        );
-        const isOpen = expanded[area.id] ?? hasActive;
+    <>
+      <ul className="flex flex-col gap-0.5">
+        {groups.map((area) => {
+          const hasActive = area.projects.some((project) =>
+            isProjectActive(project.id, currentPath),
+          );
+          const isOpen = expanded[area.id] ?? hasActive;
 
-        return (
-          <li key={area.id} className="min-w-0">
-            <button
-              type="button"
-              onClick={() =>
-                setExpanded((current) => ({
-                  ...current,
-                  [area.id]: !isOpen,
-                }))
-              }
-              className="group badge w-full min-w-0 text-left"
-            >
-              <div className="relative flex size-5 shrink-0 items-center justify-center">
-                <Avatar
-                  name={area.name.trim().charAt(0)}
-                  size="xs"
-                  className="rounded-md lowercase"
-                />
-                <div className="absolute inset-0 hidden items-center justify-center bg-neutral-200 text-neutral-700 group-hover:flex dark:bg-neutral-800 dark:text-neutral-200">
-                  <ChevronDownIcon
-                    className={`size-3.5 shrink-0 ${isOpen ? "" : "-rotate-90"}`}
-                    fill
+          return (
+            <li key={area.id} className="min-w-0">
+              <div className="group badge w-full min-w-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setExpanded((current) => ({
+                      ...current,
+                      [area.id]: !isOpen,
+                    }))
+                  }
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                >
+                  <Avatar
+                    name={area.name.trim().charAt(0)}
+                    size="xs"
+                    className="rounded-md lowercase"
                   />
-                </div>
+                  <span className="min-w-0 flex-1 truncate">{area.name}</span>
+                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    aria-label={`Crear proyecto en ${area.name}`}
+                    onClick={() => setCreatingAreaId(area.id)}
+                    className="shrink-0 rounded-md p-1 text-neutral-500 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-neutral-200 dark:text-neutral-400 dark:hover:bg-neutral-700"
+                  >
+                    <PlusIcon className="size-3.5" />
+                  </button>
+                )}
               </div>
-              <span className="min-w-0 flex-1 truncate">{area.name}</span>
-            </button>
 
-            {isOpen && (
-              <ul className="ml-4 mt-1 flex flex-col gap-0.5 border-l border-neutral-200 pl-2 dark:border-neutral-800">
-                {area.projects.map((project) => (
-                  <li key={project.id} className="min-w-0">
-                    <ProjectLink project={project} currentPath={currentPath} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+              {isOpen && (
+                <ul className="ml-4 mt-1 flex flex-col gap-0.5 border-l border-neutral-200 pl-2 dark:border-neutral-800">
+                  {area.projects.map((project) => (
+                    <li key={project.id} className="min-w-0">
+                      <ProjectLink project={project} currentPath={currentPath} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {creatingAreaId !== null && (
+        <ProjectForm onClose={() => setCreatingAreaId(null)} />
+      )}
+    </>
   );
 }

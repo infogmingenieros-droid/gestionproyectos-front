@@ -68,6 +68,7 @@ export function useProjectsByArea() {
     groups,
     projects: flat,
     grouped: showAllAreas,
+    isAdmin,
     isLoading: projectsLoading || areasLoading,
   };
 }

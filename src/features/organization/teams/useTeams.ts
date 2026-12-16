@@ -12,7 +12,7 @@ export const useTeams = () => {
       const response = await listTeams();
       setData(Array.isArray(response) ? response : []);
     } catch {
-      // los componentes tsx no usan loading/error: se mantiene la lista vacía
+      setData([]);
     } finally {
       setLoading(false);
     }

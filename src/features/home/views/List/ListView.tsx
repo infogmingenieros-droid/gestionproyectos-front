@@ -1,6 +1,8 @@
-﻿import type { Dispatch, ReactNode, SetStateAction } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Button from "../../../../shared/components/Button/Button";
+import EmptyState from "../../../../shared/states/EmptyState/EmptyState";
+import EmptyProjectIcon from "../../../../shared/icons/states/EmptyProjectIcon";
 import ChevronDownIcon from "../../../../shared/icons/nav/ChevronIcon";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectToolbar from "../../shared/ProjectToolbar";
@@ -288,18 +290,20 @@ export default function ListView({
         />
       </ProjectToolbar>
 
-      {!loading && hierarchy.roots.length === 0 && !search.trim() && (
-        <p className="my-4 text-xs text-neutral-500 dark:text-neutral-400">
-          No hay tareas visibles. Crea una tarea para comenzar si tienes
-          permiso.
-        </p>
-      )}
-
       <div
         ref={region}
         className="relative min-h-0 flex-1 overflow-y-auto overflow-x-auto pb-6"
       >
         {loading && <TaskTableSkeleton />}
+        {!loading && visibleGroups.length === 0 && !search.trim() && (
+          <div className="flex mt-12">
+            <EmptyState
+              icon={EmptyProjectIcon}
+              message="No hay tareas disponibles"
+              style="large"
+            />
+          </div>
+        )}
         {!loading &&
           visibleGroups.map((group, index) => {
             const open = !collapsed.has(group.key);
@@ -312,7 +316,11 @@ export default function ListView({
               : project.permissions.create_tasks;
 
             return (
-              <section className="relative mb-4" key={group.key} data-group-key={group.key}>
+              <section
+                className="relative mb-4"
+                key={group.key}
+                data-group-key={group.key}
+              >
                 <h2 className="sticky top-0 z-10 mb-1 px-3 py-1 text-xs">
                   <button
                     type="button"
@@ -395,14 +403,16 @@ export default function ListView({
                     canCreateGroup && (
                       <button
                         id={`${listId}-${encodeURIComponent(group.key)}-create`}
-                        className="flex w-full cursor-pointer items-center gap-2 py-1.5 pl-8 text-left text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-100"
+                        className="flex w-full cursor-pointer font-medium items-center gap-2.5 py-1.5 text-left text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-100"
                         type="button"
                         onClick={() => {
                           if (!pendingQuickTask.current)
                             setDraftGroup(group.key);
                         }}
                       >
-                        <PlusIcon className="size-4" /> Añadir tarea
+                        <span className="size-5 shrink-0" />
+                        <PlusIcon className="size-4 shrink-0" />
+                        <span>Añadir tarea</span>
                       </button>
                     )
                   )}

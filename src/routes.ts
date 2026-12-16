@@ -8,7 +8,6 @@ import UserIcon from "./shared/icons/user/UserIcon";
 import KeyIcon from "./shared/icons/KeyIcon";
 import ClockIcon from "./shared/icons/ClockIcon";
 import IdIcon from "./shared/icons/IdIcon";
-import PlusIcon from "./shared/icons/actions/PlusIcon";
 import HomeIcon from "./shared/icons/nav/HomeIcon";
 import FlagIcon from "./shared/icons/FlagIcon";
 import ActivityIcon from "./shared/icons/ActivityIcon";
@@ -29,13 +28,13 @@ export const PublicationsPage = lazy(
 const TeamsPage = lazy(() => import("./features/teams/TeamsPage"));
 const TeamDetailPage = lazy(() => import("./features/teams/TeamDetailPage"));
 const AreaProjectsPage = lazy(
-  () => import("./features/organization/AreaProjects/AreaProjectsPage"),
+  () => import("./features/organization/pages/AreaProjectsPage"),
 );
 const AccountsPage = lazy(
-  () => import("./features/organization/accounts/AccountsPage"),
+  () => import("./features/organization/pages/AccountsPage"),
 );
 const RecoveryRequestsPage = lazy(
-  () => import("./features/organization/RecoveryRequests/RecoveryRequestsPage"),
+  () => import("./features/organization/pages/RecoveryRequestsPage"),
 );
 
 export interface NavChildRoute {
@@ -163,7 +162,7 @@ export const appModules: NavModule[] = [
   {
     label: "Organización",
     Icon: AdminIcon,
-    path: "/organizaciones/estructura",
+    path: dashboardPath,
     requiresAdmin: true,
     subRoutes: [
       {
@@ -173,24 +172,6 @@ export const appModules: NavModule[] = [
         Component: lazy(
           () => import("./features/home/views/Dashboard/DashboardPage"),
         ),
-      },
-      {
-        title: "Crear proyecto",
-        path: "/organizaciones/estructura?modal=proyecto",
-        Icon: PlusIcon,
-        Component: AreaProjectsPage,
-      },
-      {
-        title: "Crear especialidad",
-        path: "/organizaciones/estructura?modal=especialidad",
-        Icon: FileIcon,
-        Component: AreaProjectsPage,
-      },
-      {
-        title: "Áreas y proyectos",
-        path: "/organizaciones/estructura",
-        Icon: FolderIcon,
-        Component: AreaProjectsPage,
       },
       {
         title: "Cuentas y accesos",
@@ -205,23 +186,9 @@ export const appModules: NavModule[] = [
         Component: RecoveryRequestsPage,
       },
       {
-        title: "Organización",
-        path: "/organizaciones",
+        title: "Proyectos del área",
+        path: "/organizaciones/areas/:areaId/proyectos",
         Icon: BuildingIcon,
-        Component: AreaProjectsPage,
-        hidden: true,
-      },
-      {
-        title: "Áreas",
-        path: "/organizaciones/areas",
-        Icon: FolderIcon,
-        Component: AreaProjectsPage,
-        hidden: true,
-      },
-      {
-        title: "Especialidades",
-        path: "/organizaciones/especialidades",
-        Icon: FileIcon,
         Component: AreaProjectsPage,
         hidden: true,
       },
@@ -242,4 +209,8 @@ export function projectPath(projectId: number | string): string {
 
 export function teamPath(teamId: number | string): string {
   return `/equipos/${teamId}`;
+}
+
+export function areaProjectsPath(areaId: number | string): string {
+  return `/organizaciones/areas/${areaId}/proyectos`;
 }

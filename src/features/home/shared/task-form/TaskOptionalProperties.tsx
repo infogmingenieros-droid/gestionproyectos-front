@@ -131,7 +131,7 @@ export default function TaskOptionalProperties({
         icon={FlagIcon}
         compact={compact}
         selected={priority !== null}
-        content={compact ? <FlagIcon className="size-4" fill /> : undefined}
+        content={compact ? <FlagIcon className="size-4" /> : undefined}
         error={errors["task-priority"]}
       >
         {(close) => (

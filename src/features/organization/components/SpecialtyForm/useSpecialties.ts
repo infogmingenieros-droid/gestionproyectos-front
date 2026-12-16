@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   createSpecialty,
   listSpecialties,
@@ -24,6 +25,7 @@ export const useSpecialties = () => {
   const [submitting, setSubmitting] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToast } = useToast();
+  const queryClient = useQueryClient();
 
   const fetch = async () => {
     try {
@@ -85,6 +87,7 @@ export const useSpecialties = () => {
       }
       setModal(null);
       await fetch();
+      await queryClient.invalidateQueries({ queryKey: ["specialties"] });
     } catch {
       addToast({
         icon: "error",

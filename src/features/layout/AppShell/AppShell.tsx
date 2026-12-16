@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useLocation } from "react-router";
+import { matchPath, useLocation } from "react-router";
 import { appModules, dashboardPath } from "../../../routes";
 import type { SessionUser } from "../../../core/interfaces/auth.interface";
 import Sidebar from "../Sidebar/Sidebar";
@@ -31,11 +31,11 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
 
   const activeModule = useMemo(() => {
     const matched = appModules.filter((module) =>
-      module.subRoutes.some((sub) => {
-        const normalizedPath = sub.path.replace(/^\//, "");
-        const normalizedPathname = pathname.replace(/^\//, "");
-        return normalizedPath === normalizedPathname;
-      }),
+      module.subRoutes.some((sub) =>
+        Boolean(
+          matchPath({ path: sub.path.split("?")[0], end: true }, pathname),
+        ),
+      ),
     );
     if (matched.length === 0) return appModules[0];
     if (matched.length === 1) return matched[0];

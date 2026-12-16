@@ -64,28 +64,10 @@ export interface WorkerCandidate {
 
 export type ProjectMode = "available" | "assigned";
 
-export interface ProjectDraft {
-  participantSource?: "workers" | "teams";
-  teamIds?: number[];
-  initialTaskStates?: ProjectTaskState[];
-  name: string;
-  description: string;
-  endDate: string;
-  areaIds: number[];
-  mode: ProjectMode;
-  workerIds: number[];
-  workerContribute: boolean;
-}
-
 export interface CreateProjectPayload {
-  participant_source?: "workers" | "teams";
-  team_ids?: number[];
-  initial_task_states?: Pick<
-    ProjectTaskState,
-    "name" | "category" | "tema_id"
-  >[];
   name: string;
   description: string;
+  start_date?: string | null;
   end_date?: string | null;
   area_ids: number[];
   mode: ProjectMode;

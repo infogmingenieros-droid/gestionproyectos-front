@@ -24,9 +24,9 @@ function FormArea({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const code = formData.code?.trim();
     onSubmit({
-      ...formData,
-      code: formData.code.trim(),
+      ...(code ? { code } : {}),
       name: formData.name.trim(),
       active: initialData.active ?? true,
     });
@@ -37,24 +37,10 @@ function FormArea({
       title={title}
       submitLabel={submitLabel}
       submitting={submitting}
+      size="sm"
       onClose={onClose}
       onSubmit={handleSubmit}
     >
-      <div className="col-span-2 grid gap-1.5">
-        <label className="text-xs text-neutral-800 dark:text-neutral-100">
-          Código de área
-        </label>
-        <Input
-          id="area-code"
-          name="code"
-          type="text"
-          value={formData.code}
-          onChange={(e) => updateField("code", e.target.value)}
-          placeholder="Ej. TI, MK, RRHH"
-          required
-        />
-      </div>
-
       <div className="col-span-2 grid gap-1.5">
         <label className="text-xs text-neutral-800 dark:text-neutral-100">
           Nombre del área

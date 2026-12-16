@@ -5,6 +5,7 @@ import Button from "../../shared/components/Button/Button";
 import PlusIcon from "../../shared/icons/actions/PlusIcon";
 import EmptyFilters from "../../shared/states/EmptyFilters/EmptyFilters";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
+import ProjectsIcon from "../../shared/icons/ProjectsIcon";
 import SectionHeader from "../layout/SectionHeader/SectionHeader";
 import PublicationDetail from "./components/PublicationDetail";
 import PublicationForm from "./components/PublicationForm";
@@ -91,7 +92,7 @@ export default function PublicationsPage({
           <PublicationSkeleton />
         ) : page.error && page.data.length === 0 ? (
           <EmptyState
-            iconName="projects"
+            icon={ProjectsIcon}
             message="No se pudieron cargar las publicaciones."
           />
         ) : page.data.length === 0 ? (
@@ -99,7 +100,7 @@ export default function PublicationsPage({
             <EmptyFilters />
           ) : (
             <EmptyState
-              iconName="projects"
+              icon={ProjectsIcon}
               message="No hay publicaciones abiertas."
             />
           )

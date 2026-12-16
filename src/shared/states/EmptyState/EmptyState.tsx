@@ -1,27 +1,23 @@
 import type { ComponentType } from "react";
 import type { IconProps } from "../../icons/types";
-import FileIcon from "../../icons/FileIcon";
-import FolderIcon from "../../icons/FolderIcon";
-import ProjectsIcon from "../../icons/ProjectsIcon";
-import TeamsIcon from "../../icons/user/TeamsIcon";
 
 interface EmptyStateProps {
-  iconName: EmptyStateIconName;
+  icon: ComponentType<IconProps>;
   message: string;
-  style?: "normal" | "small";
+  style?: "small" | "normal" | "large";
 }
 
-export type EmptyStateIconName = "areas" | "teams" | "specialties" | "projects";
-
-const emptyStateIcons: Record<EmptyStateIconName, ComponentType<IconProps>> = {
-  areas: FolderIcon,
-  teams: TeamsIcon,
-  specialties: FileIcon,
-  projects: ProjectsIcon,
+const SIZES = {
+  small: "size-16",
+  normal: "size-24",
+  large: "size-32",
 };
 
-function EmptyState({ iconName, message, style = "normal" }: EmptyStateProps) {
-  const Icon = emptyStateIcons[iconName];
+function EmptyState({
+  icon: Icon,
+  message,
+  style = "normal",
+}: EmptyStateProps) {
   const small = style === "small";
 
   return (
@@ -33,11 +29,11 @@ function EmptyState({ iconName, message, style = "normal" }: EmptyStateProps) {
         className="text-neutral-600 dark:text-neutral-400"
         aria-hidden="true"
       >
-        <Icon className={small ? "size-6" : "size-8"} fill={false} />
+        <Icon className={SIZES[style]} fill={false} />
       </span>
       <p
-        className={`m-0 mt-2 ${
-          small ? "text-[11px]" : "text-xs"
+        className={`m-0 mt-2 max-w-80 ${
+          small ? "text-xs" : "text-sm"
         } text-neutral-600 dark:text-neutral-400`}
       >
         {message}

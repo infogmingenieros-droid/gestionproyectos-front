@@ -1,4 +1,5 @@
 ﻿import EmptyState from "../../shared/states/EmptyState/EmptyState";
+import TeamsIcon from "../../shared/icons/user/TeamsIcon";
 import EmptyFilters from "../../shared/states/EmptyFilters/EmptyFilters";
 import SkeletonCards from "../../shared/states/SkeletonCards/SkeletonCards";
 import Input from "../../shared/components/Input/Input";
@@ -93,7 +94,7 @@ export default function WorkersList({
           <EmptyFilters />
         ) : (
           <EmptyState
-            iconName="teams"
+            icon={TeamsIcon}
             message="No hay trabajadores registrados."
           />
         )

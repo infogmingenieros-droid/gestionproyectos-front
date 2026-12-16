@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import Panel from "../../../shared/components/Panel/Panel";
 import Button from "../../../shared/components/Button/Button";
 import Input from "../../../shared/components/Input/Input";
@@ -19,6 +19,14 @@ import ShareProjectModal from "./ShareProjectModal/ShareProjectModal";
 const ROW = "flex items-center gap-3";
 const LABEL =
   "flex w-28 shrink-0 items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400";
+
+function openPicker(e: MouseEvent<HTMLInputElement>) {
+  try {
+    e.currentTarget.showPicker();
+  } catch {
+    return;
+  }
+}
 
 export default function ProjectPanel({
   projectId,
@@ -100,6 +108,26 @@ export default function ProjectPanel({
             </div>
 
             <div className={ROW}>
+              <label className={LABEL} htmlFor="panel-start-date">
+                <HourglassIcon className="size-4 shrink-0" />
+                Fecha de inicio
+              </label>
+              <Input
+                id="panel-start-date"
+                type="date"
+                defaultValue={project.start_date?.slice(0, 10) ?? ""}
+                max={project.end_date?.slice(0, 10) ?? undefined}
+                className="appearance-none"
+                onClick={openPicker}
+                onChange={(e) => {
+                  if (!panel.updateStartDate(e.target.value, project.end_date))
+                    e.currentTarget.value =
+                      project.start_date?.slice(0, 10) ?? "";
+                }}
+              />
+            </div>
+
+            <div className={ROW}>
               <label className={LABEL} htmlFor="panel-end-date">
                 <CalendarIcon className="size-4 shrink-0" />
                 Fecha límite
@@ -108,15 +136,13 @@ export default function ProjectPanel({
                 id="panel-end-date"
                 type="date"
                 defaultValue={project.end_date?.slice(0, 10) ?? ""}
+                min={project.start_date?.slice(0, 10) ?? undefined}
                 className="appearance-none"
-                onClick={(e) => {
-                  try {
-                    e.currentTarget.showPicker();
-                  } catch {
-                    return;
-                  }
+                onClick={openPicker}
+                onChange={(e) => {
+                  if (!panel.updateEndDate(e.target.value, project.start_date))
+                    e.currentTarget.value = project.end_date?.slice(0, 10) ?? "";
                 }}
-                onChange={(e) => panel.updateEndDate(e.target.value)}
               />
             </div>
 

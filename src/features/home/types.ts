@@ -50,7 +50,6 @@ export type {
   Specialty,
   TeamOption,
   WorkerCandidate,
-  ProjectDraft,
   CreateProjectPayload,
   TaskDetailData,
   SubtaskPage,

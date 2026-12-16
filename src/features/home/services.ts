@@ -11,7 +11,6 @@ import type {
   RelationKind,
 } from "./types";
 import type {
-  CreateProjectPayload,
   CreateTaskPayload,
   TaskPatchPayload,
   Project,
@@ -182,10 +181,6 @@ export function getWorkerCandidates(
     q: search,
   });
   return projectRequest(`workers/?${query}`);
-}
-
-export function createProject(payload: CreateProjectPayload): Promise<Project> {
-  return projectRequest("", { method: "POST", data: payload });
 }
 
 export function getProjectTeamCandidates(

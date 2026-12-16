@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import EmptyState from "../../../shared/states/EmptyState/EmptyState";
+import ProjectsIcon from "../../../shared/icons/ProjectsIcon";
 import { useProject } from "../hooks/useProject";
 import { useProjects } from "../hooks/useProjects";
 import { useRememberProject } from "../hooks/useRememberProject";
@@ -69,7 +70,7 @@ export default function HomePage() {
       >
         <div className="flex max-w-md flex-col items-center text-center">
           <EmptyState
-            iconName="projects"
+            icon={ProjectsIcon}
             message="No tienes acceso a este proyecto o aún no formas parte de él. Puedes revisar las ofertas en Publicaciones o solicitar acceso a un administrador."
           />
           <Link

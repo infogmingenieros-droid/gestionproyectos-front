@@ -1,0 +1,139 @@
+import { useNavigate } from "react-router";
+import Button from "../../../shared/components/Button/Button";
+import SectionHeader from "../../layout/SectionHeader/SectionHeader";
+import PlusIcon from "../../../shared/icons/actions/PlusIcon";
+import EditIcon from "../../../shared/icons/actions/EditIcon";
+import SearchIcon from "../../../shared/icons/actions/SearchIcon";
+import Input from "../../../shared/components/Input/Input";
+import Select from "../../../shared/components/Select/Select";
+import AreaProjectsTable from "../AreaProjects/AreaProjectsTable";
+import AreaProjectsModals from "../AreaProjects/AreaProjectsModals";
+import {
+  useAreaProjectsPage,
+  type ProjectSort,
+} from "../AreaProjects/useAreaProjectsPage";
+
+export default function AreaProjectsPage() {
+  const navigate = useNavigate();
+  const {
+    isLoading,
+    area,
+    filteredProjects,
+    search,
+    setSearch,
+    modeFilter,
+    setModeFilter,
+    sort,
+    setSort,
+    areaModal,
+    setAreaModal,
+    projectModal,
+    closeProjectModal,
+    submitting,
+    saveArea,
+  } = useAreaProjectsPage();
+
+  const hasFilters = search !== "" || modeFilter !== "" || sort !== "asc";
+  const title = area ? `Área de ${area.name}` : "Proyectos del área";
+
+  return (
+    <main className="min-h-full">
+      <SectionHeader
+        title={title}
+        action={
+          <div className="flex items-center gap-2">
+            {area && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setAreaModal({ mode: "edit", area })}
+              >
+                <EditIcon className="size-4" />
+                <span>Editar área</span>
+              </Button>
+            )}
+            <Button type="button" onClick={() => navigate("?modal=proyecto")}>
+              <PlusIcon className="size-4" />
+              <span>Nuevo proyecto</span>
+            </Button>
+          </div>
+        }
+      />
+
+      <div className="flex flex-wrap items-center gap-2 mb-6">
+        <div className="relative min-w-44 max-w-xs flex-1">
+          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400" />
+          <Input
+            type="search"
+            value={search}
+            placeholder="Buscar proyectos..."
+            className="!pl-8"
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              setSearch(e.target.value)
+            }
+          />
+        </div>
+
+        <Select
+          value={modeFilter}
+          aria-label="Filtrar por modo"
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            setModeFilter(e.target.value)
+          }
+        >
+          <option value="">Todos los modos</option>
+          <option value="available">Disponible</option>
+          <option value="assigned">Asignado</option>
+          <option value="concluded">Concluido</option>
+          <option value="cancelled">Cancelado</option>
+        </Select>
+
+        <Select
+          value={sort}
+          aria-label="Ordenar proyectos"
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            setSort(e.target.value as ProjectSort)
+          }
+        >
+          <option value="asc">Nombre A-Z</option>
+          <option value="desc">Nombre Z-A</option>
+          <option value="recent">Más recientes</option>
+          <option value="oldest">Más antiguos</option>
+        </Select>
+
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearch("");
+              setModeFilter("");
+              setSort("asc");
+            }}
+            className="text-xs text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-200 px-2 py-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+          >
+            Limpiar
+          </button>
+        )}
+
+        <span className="ml-auto text-xs text-neutral-400">
+          {filteredProjects.length}{" "}
+          {filteredProjects.length === 1 ? "proyecto" : "proyectos"}
+        </span>
+      </div>
+
+      <AreaProjectsTable projects={filteredProjects} isLoading={isLoading} />
+
+      <AreaProjectsModals
+        areaModal={areaModal}
+        onCloseArea={() => setAreaModal(null)}
+        onSaveArea={saveArea}
+        specialtyModal={false}
+        onCloseSpecialty={() => {}}
+        onSaveSpecialty={() => {}}
+        projectModal={projectModal}
+        onCloseProject={closeProjectModal}
+        submitting={submitting}
+      />
+    </main>
+  );
+}

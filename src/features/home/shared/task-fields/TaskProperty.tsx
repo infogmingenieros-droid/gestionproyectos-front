@@ -84,7 +84,9 @@ export default function TaskProperty(props: Props) {
             {...triggerProps}
             className={
               triggerClassName ??
-              `inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 py-1.5 text-xs text-neutral-700 hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-700 disabled:cursor-default dark:text-neutral-200 dark:hover:border-neutral-600 dark:focus-visible:outline-neutral-300 ${cell ? "w-full" : "max-w-full"} ${compact ? "justify-center" : ""}`
+              (compact
+                ? "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-neutral-200 p-1 text-xs text-neutral-500 hover:border-neutral-300 disabled:cursor-default dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-600"
+                : `inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 py-1.5 text-xs text-neutral-700 hover:border-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-700 disabled:cursor-default dark:text-neutral-200 dark:hover:border-neutral-600 dark:focus-visible:outline-neutral-300 ${cell ? "w-full" : "max-w-full"}`)
             }
             disabled={disabled}
             aria-label={item.label}

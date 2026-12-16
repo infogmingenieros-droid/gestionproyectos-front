@@ -30,7 +30,7 @@ export default function Sidebar({
   const canManage = user?.permissions.manage_accounts ?? false;
 
   return (
-    <aside className="flex w-12 shrink-0 flex-col items-center gap-1.5 py-1.5 max-md:w-full max-md:flex-row max-md:justify-between">
+    <aside className="flex w-13 shrink-0 flex-col items-center gap-1.5 py-1.5 max-md:w-full max-md:flex-row max-md:justify-between">
       <Link
         to={user?.role === "ADMINISTRADOR" ? dashboardPath : "/"}
         aria-label="Inicio de GM"
@@ -61,7 +61,7 @@ export default function Sidebar({
           const disabled = !!requiresAdmin && !canManage;
           const cls = `sidebar-item ${
             active
-              ? "border-neutral-200 bg-neutral-100 text-neutral-800 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
+              ? "border-neutral-200 bg-white text-neutral-800 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
               : ""
           }`;
 

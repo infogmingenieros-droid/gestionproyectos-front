@@ -6,7 +6,7 @@ export interface Area {
 }
 
 export interface AreaWriteData {
-  code: string;
+  code?: string;
   name: string;
   active: boolean;
 }

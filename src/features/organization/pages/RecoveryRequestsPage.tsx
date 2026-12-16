@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useRecoveryRequests } from "./useRecoveryRequests";
+import { useRecoveryRequests } from "../RecoveryRequests/useRecoveryRequests";
 import UserIcon from "../../../shared/icons/user/UserIcon";
 import AtIcon from "../../../shared/icons/AtIcon";
 import ActivityIcon from "../../../shared/icons/ActivityIcon";

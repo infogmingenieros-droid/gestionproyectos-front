@@ -203,25 +203,3 @@ export async function getProjectAssignmentTeams(
   );
   return data;
 }
-
-export async function getProjectPage(
-  filters: {
-    area_id?: number;
-    project_id?: number;
-    associated?: boolean;
-    q?: string;
-  } = {},
-  cursor: string | null = null,
-  signal?: AbortSignal,
-): Promise<{ results: ProjectSummary[]; next_cursor: string | null }> {
-  const query = new URLSearchParams({ page_size: "50" });
-  Object.entries(filters).forEach(([key, value]) => {
-    if (value !== undefined) query.set(key, String(value));
-  });
-  if (cursor) query.set("cursor", cursor);
-  const { data } = await httpClient.get<{
-    results: ProjectSummary[];
-    next_cursor: string | null;
-  }>(`projects/?${query}`, { signal });
-  return data;
-}

@@ -20,7 +20,7 @@ export default function TaskStateBadge({
   return (
     <span
       style={{ backgroundColor: resolveColor(color) }}
-      className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-neutral-100"
+      className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-xs font-medium text-neutral-100"
     >
       {createElement(getIcon(icon), {
         className: "size-3.5 shrink-0",

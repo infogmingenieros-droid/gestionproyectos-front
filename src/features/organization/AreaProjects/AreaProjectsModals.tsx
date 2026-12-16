@@ -1,5 +1,3 @@
-import { useNavigate } from "react-router";
-import CreateProjectDialog from "../../home/shared/project-create/CreateProjectDialog";
 import FormArea from "../components/FormArea/FormArea";
 import type {
   Area,
@@ -16,12 +14,12 @@ interface AreaProjectsModalsProps {
   specialtyModal: boolean;
   onCloseSpecialty: () => void;
   onSaveSpecialty: (data: SpecialtyWriteData) => void;
-  projectModal: { mode: "create" } | { mode: "edit"; projectId: number } | null;
+  projectModal: { mode: "create" } | null;
   onCloseProject: () => void;
   submitting: boolean;
 }
 
-const emptyArea: AreaWriteData = { code: "", name: "", active: true };
+const emptyArea: AreaWriteData = { name: "", active: true };
 const emptySpecialty: SpecialtyWriteData = { name: "" };
 
 export default function AreaProjectsModals({
@@ -35,7 +33,6 @@ export default function AreaProjectsModals({
   onCloseProject,
   submitting,
 }: AreaProjectsModalsProps) {
-  const navigate = useNavigate();
   return (
     <>
       {areaModal && (
@@ -66,18 +63,7 @@ export default function AreaProjectsModals({
           onSubmit={onSaveSpecialty}
         />
       )}
-      {projectModal?.mode === "create" && (
-        <CreateProjectDialog
-          onClose={onCloseProject}
-          onCreated={(project) => {
-            onCloseProject();
-            navigate(project.available ? "/publicaciones" : `/proyectos/${project.id}`);
-          }}
-        />
-      )}
-      {projectModal?.mode === "edit" && (
-        <ProjectForm projectId={projectModal.projectId} onClose={onCloseProject} />
-      )}
+      {projectModal && <ProjectForm onClose={onCloseProject} />}
     </>
   );
 }

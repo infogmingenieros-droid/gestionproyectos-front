@@ -1,4 +1,5 @@
 ﻿import EmptyState from "../../shared/states/EmptyState/EmptyState";
+import TeamsIcon from "../../shared/icons/user/TeamsIcon";
 import EmptyFilters from "../../shared/states/EmptyFilters/EmptyFilters";
 import SkeletonCards from "../../shared/states/SkeletonCards/SkeletonCards";
 import Input from "../../shared/components/Input/Input";
@@ -92,7 +93,7 @@ export default function TeamsList({
         hasFilters ? (
           <EmptyFilters />
         ) : (
-          <EmptyState iconName="teams" message="No hay equipos registrados." />
+          <EmptyState icon={TeamsIcon} message="No hay equipos registrados." />
         )
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">

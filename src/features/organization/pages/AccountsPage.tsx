@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import InvitationModal from "./InvitationModal/InvitationModal";
-import { useAccounts } from "./useAccounts";
+import InvitationModal from "../accounts/InvitationModal/InvitationModal";
+import { useAccounts } from "../accounts/useAccounts";
 import PlusIcon from "../../../shared/icons/actions/PlusIcon";
 import SearchIcon from "../../../shared/icons/actions/SearchIcon";
 import UserIcon from "../../../shared/icons/user/UserIcon";

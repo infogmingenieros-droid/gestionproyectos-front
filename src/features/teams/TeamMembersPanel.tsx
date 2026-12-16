@@ -1,5 +1,6 @@
 ﻿import { useState } from "react";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
+import TeamsIcon from "../../shared/icons/user/TeamsIcon";
 import EmptyFilters from "../../shared/states/EmptyFilters/EmptyFilters";
 import Input from "../../shared/components/Input/Input";
 import Select from "../../shared/components/Select/Select";
@@ -68,7 +69,7 @@ export default function TeamMembersPanel({
           <EmptyFilters />
         ) : (
           <EmptyState
-            iconName="teams"
+            icon={TeamsIcon}
             message="Este equipo no tiene integrantes."
           />
         )
