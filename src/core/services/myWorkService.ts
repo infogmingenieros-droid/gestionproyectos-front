@@ -66,12 +66,13 @@ export async function getMyTasksPage(
     if (value !== undefined && value !== null && value !== "")
       params.append(key, String(value));
   });
+  const qs = params.toString();
   const { data } = await httpClient.get<{
     results: TaskItem[];
     total: number;
     cursor: string;
     next_cursor: string | null;
-  }>(`my-work/tasks/?${params.toString()}`);
+  }>(qs ? `my-work/tasks/?${qs}` : "my-work/tasks/");
   return data;
 }
 
