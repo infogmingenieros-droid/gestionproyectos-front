@@ -1,6 +1,4 @@
 import TaskForm from "../../../../home/shared/task-form/TaskForm";
-import PublicationForm from "../../../../publications/components/PublicationForm";
-import PublicationIcon from "../../../../../shared/icons/PublicationIcon";
 import NavLinks from "../NavLinks/NavLinks";
 import NavGroup from "../NavGroup/NavGroup";
 import ProjectsByArea from "../../ProjectsByArea/ProjectsByArea";
@@ -8,22 +6,26 @@ import FavoritesNav from "../../../../home/quick/FavoritesNav";
 import { useHomeNav } from "./useHomeNav";
 import { useProject } from "../../../../home/hooks/useProject";
 import { useProjectCatalogs } from "../../../../home/hooks/useProjectCatalogs";
-import { usePublicationCatalogs } from "../../../../publications/hooks/usePublicationCatalogs";
 import type { SubRoute } from "../../../../../routes";
 import EditIcon from "../../../../../shared/icons/actions/EditIcon";
-import type { PublicationCreateData } from "../../../../../core/interfaces/publication.interface";
+import PlusIcon from "../../../../../shared/icons/actions/PlusIcon";
+import FormArea from "../../../../organization/components/FormArea/FormArea";
+import { useAreaProjectsPage } from "../../../../organization/AreaProjects/useAreaProjectsPage";
+import { useAuth } from "../../../../../hooks/useAuth";
 
 interface HomeNavProps {
   items: SubRoute[];
   pathname: string;
-  canManage: boolean;
 }
 
-export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
+export default function HomeNav({ items, pathname }: HomeNavProps) {
   const { activeProject, actions } = useHomeNav(pathname);
   const { project } = useProject(activeProject?.id ?? 0);
   const { catalogs } = useProjectCatalogs();
-  const publicationCatalogs = usePublicationCatalogs(canManage).data;
+  const { user } = useAuth();
+  const { areaModal, setAreaModal, saveArea, submitting } =
+    useAreaProjectsPage();
+  const canManage = user?.permissions.manage_accounts ?? false;
 
   return (
     <>
@@ -37,27 +39,40 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
           <EditIcon className="size-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate text-left">Nueva tarea</span>
         </button>
-
-        <button
-          type="button"
-          disabled={!activeProject || !canManage || !publicationCatalogs}
-          onClick={() => actions.setPubOpen(true)}
-          className="badge w-full disabled:cursor-not-allowed disabled:opacity-30"
-        >
-          <PublicationIcon className="size-4 shrink-0" />
-          <span className="min-w-0 flex-1 truncate text-left">
-            Crear publicación
-          </span>
-        </button>
       </div>
 
       <NavLinks items={items} pathname={pathname} />
 
       <FavoritesNav />
 
-      <NavGroup title="Proyectos por Área">
+      <NavGroup
+        title="Proyectos por Área"
+        defaultOpen
+        action={
+          canManage && (
+            <button
+              type="button"
+              onClick={() => setAreaModal({ mode: "create" })}
+              className="nav-action hidden group-hover:block shrink-0 rounded-md p-1 hover:bg-neutral-200 dark:hover:bg-neutral-700"
+            >
+              <PlusIcon className="size-3.5" />
+            </button>
+          )
+        }
+      >
         <ProjectsByArea currentPath={pathname} />
       </NavGroup>
+
+      {areaModal && (
+        <FormArea
+          title="Nueva área"
+          submitLabel="Crear área"
+          initialData={{ name: "", active: true }}
+          submitting={submitting}
+          onClose={() => setAreaModal(null)}
+          onSubmit={saveArea}
+        />
+      )}
 
       {actions.isTaskOpen && activeProject && project && (
         <TaskForm
@@ -68,17 +83,6 @@ export default function HomeNav({ items, pathname, canManage }: HomeNavProps) {
           }}
           onConfigured={() => {}}
           onClose={() => actions.setTaskOpen(false)}
-        />
-      )}
-
-      {actions.isPubOpen && activeProject && publicationCatalogs && (
-        <PublicationForm
-          catalogs={publicationCatalogs}
-          defaultProjectId={activeProject.id}
-          onClose={() => actions.setPubOpen(false)}
-          onSubmit={async (data) => {
-            await actions.createPublication(data as PublicationCreateData);
-          }}
         />
       )}
     </>

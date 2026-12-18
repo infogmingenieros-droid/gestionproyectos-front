@@ -4,11 +4,11 @@ import { initialColor } from "../../../utils/initialColor";
 
 const avatarSizes = {
   xxs: "size-4 text-[8px]",
-  xs: "size-5 text-[10px]",
-  sm: "size-6 text-[10px]",
+  xs: "size-5 text-[9px]",
+  sm: "size-6 text-xs",
   md: "size-7 text-xs",
-  lg: "size-8 text-xs",
-  xl: "size-9 text-xs",
+  lg: "size-8 text-sm",
+  xl: "size-9 text-base",
 } as const;
 
 type AvatarSize = keyof typeof avatarSizes;
@@ -16,7 +16,6 @@ type AvatarSize = keyof typeof avatarSizes;
 interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
   name: string;
   size?: AvatarSize;
-  className?: string;
 }
 
 export default function Avatar({
@@ -25,12 +24,18 @@ export default function Avatar({
   className = "",
   ...props
 }: AvatarProps) {
+  const initials = avatarFor(name);
+
   return (
     <span
       {...props}
-      className={`inline-flex shrink-0 items-center justify-center align-middle font-semibold leading-none text-neutral-100 ${initialColor(name)} ${avatarSizes[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold select-none text-neutral-100 ${initialColor(
+        name,
+      )} ${avatarSizes[size]} ${className}`}
     >
-      {avatarFor(name)}
+      <span className="leading-none tracking-normal uppercase flex items-center justify-center">
+        {initials}
+      </span>
     </span>
   );
 }

@@ -10,7 +10,6 @@ import {
 } from "@dnd-kit/core";
 
 import type {
-  EditTaskPayload,
   Project,
   ProjectCatalogs,
   Task,
@@ -27,6 +26,8 @@ interface TaskBoardProps {
   project: Project;
   tasks: Task[];
   groups: TaskListGroup[];
+  visibleIds: Set<number>;
+  searching: boolean;
   preferences: TaskGroupingPreferences;
   catalogs: ProjectCatalogs;
   expandedParents: Set<number>;
@@ -44,6 +45,8 @@ export default function TaskBoard({
   project,
   tasks,
   groups,
+  visibleIds,
+  searching,
   preferences,
   catalogs,
   expandedParents,
@@ -55,7 +58,6 @@ export default function TaskBoard({
   const boardRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
-  const [error, setError] = useState("");
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -76,25 +78,18 @@ export default function TaskBoard({
   const childrenMap = useMemo(() => {
     const map = new Map<number, Task[]>();
     for (const task of tasks) {
-      if (task.parent_id !== null && taskById.has(task.parent_id)) {
+      if (
+        task.parent_id !== null &&
+        taskById.has(task.parent_id) &&
+        visibleIds.has(task.id)
+      ) {
         const branch = map.get(task.parent_id) ?? [];
         branch.push(task);
         map.set(task.parent_id, branch);
       }
     }
     return map;
-  }, [tasks, taskById]);
-
-  const byGroup = useMemo(
-    () =>
-      new Map(
-        groups.map((group) => [
-          group.key,
-          tasks.filter((task) => group.members.has(task.id)),
-        ]),
-      ),
-    [groups, tasks],
-  );
+  }, [tasks, taskById, visibleIds]);
 
   const activeTask = activeId != null ? (taskById.get(activeId) ?? null) : null;
   const activeParent =
@@ -107,6 +102,7 @@ export default function TaskBoard({
     catalogs,
     childrenMap,
     expandedParents,
+    searching,
     onAction: (...args) => onAction(...args),
     onPatch,
     onToggleChildren: onToggleParent,
@@ -114,7 +110,6 @@ export default function TaskBoard({
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(Number(event.active.id));
-    setError("");
   };
 
   const handleDragEnd = useCallback(
@@ -132,11 +127,7 @@ export default function TaskBoard({
         (item) => item.target === target,
       );
       if (!transition) return;
-      try {
-        await onState(task, { state_code: target });
-      } catch (failure) {
-        setError(String(failure));
-      }
+      await onState(task, { state_code: target }).catch(() => undefined);
     },
     [stateGrouping, taskById, onState],
   );
@@ -160,12 +151,6 @@ export default function TaskBoard({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {error && (
-        <p className="mb-2 text-xs text-red-700" role="alert">
-          {error}
-        </p>
-      )}
-
       <DndContext
         sensors={sensors}
         onDragStart={handleDragStart}
@@ -193,7 +178,7 @@ export default function TaskBoard({
                 group={group}
                 state={state}
                 mode={preferences.mode}
-                tasks={byGroup.get(group.key) ?? []}
+                tasks={group.roots}
                 taskById={taskById}
                 view={view}
                 isOver={Boolean(

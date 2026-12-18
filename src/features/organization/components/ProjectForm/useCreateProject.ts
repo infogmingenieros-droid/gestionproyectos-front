@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { DefaultProjectPermission } from "./types";
 import { useToast } from "../../../../hooks/useToast";
+import { errorText } from "../../../../core/api/httpClient";
 import { authService } from "../../../../core/services/authService";
 import { listAreas } from "../../../../core/services/organizationService";
 import {
@@ -14,6 +15,12 @@ import {
 } from "../../../../core/services/projectService";
 import type { Area } from "../../../../core/interfaces/organization.interface";
 import type { CreateProjectPayload } from "../../../../core/interfaces/task.interface";
+
+function defaultEndDate() {
+  const end = new Date();
+  end.setMonth(end.getMonth() + 6);
+  return `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-${String(end.getDate()).padStart(2, "0")}`;
+}
 
 export function useCreateProject(projectId?: number, onClose?: () => void) {
   const isAdmin = authService.isAdmin();
@@ -99,13 +106,13 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
       onClose?.();
       navigate(`/proyectos/${project.id}`);
     },
-    onError: () => {
+    onError: (error) => {
       addToast({
         icon: "error",
         title: isEditing
           ? "No se pudo actualizar el proyecto"
           : "No se pudo crear el proyecto",
-        message: "No fue posible procesar el proyecto.",
+        message: errorText(error),
       });
     },
   });
@@ -135,6 +142,7 @@ export function useCreateProject(projectId?: number, onClose?: () => void) {
     saveMutation.mutate({
       name: name.trim(),
       description: description.trim(),
+      ...(isEditing ? {} : { end_date: defaultEndDate() }),
       area_ids: [areaId],
       mode: "available",
       worker_ids: [],

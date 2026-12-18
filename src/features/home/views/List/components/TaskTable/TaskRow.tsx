@@ -1,9 +1,9 @@
 import TaskAssigneeCell from "./columns/TaskAssigneeCell";
 import TaskDueDateCell from "./columns/TaskDueDateCell";
+import TaskNameCell from "./columns/TaskNameCell";
 import TaskPriorityCell from "./columns/TaskPriorityCell";
 import TaskStartDateCell from "./columns/TaskStartDateCell";
 import TaskStateCell from "./columns/TaskStateCell";
-import TaskNameCell from "./TaskNameCell";
 import type {
   TaskFieldView,
   TaskRowActions,
@@ -31,8 +31,9 @@ export default function TaskRow({
 
   return (
     <tr
-      data-task-id={task.id} tabIndex={0}
-      className="group/row h-12 border-b border-neutral-200 dark:border-neutral-800 cursor-pointer"
+      data-task-id={task.id}
+      tabIndex={0}
+      className="group/row h-10 border-b border-neutral-200 dark:border-neutral-800 cursor-pointer"
     >
       <TaskNameCell
         row={row}

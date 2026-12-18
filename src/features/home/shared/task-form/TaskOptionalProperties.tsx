@@ -1,4 +1,4 @@
-import { useId } from "react";
+﻿import { useId } from "react";
 import CalendarIcon from "../../../../shared/icons/CalendarIcon";
 import FlagIcon from "../../../../shared/icons/FlagIcon";
 import HashIcon from "../../../../shared/icons/HashIcon";
@@ -9,7 +9,7 @@ import type {
 } from "../../../../core/interfaces/task.interface";
 import type { ProjectCatalogs } from "../../../../core/interfaces/project.interface";
 import type { FieldErrors } from "../../utils/formErrors";
-import ResponsiblePicker from "../task-fields/ResponsiblePicker/ResponsiblePicker";
+import AssigneeSelector from "../task-fields/ResponsiblePicker/AssigneeSelector";
 import LabelEditor from "../task-fields/LabelEditor";
 import Calendar from "../task-fields/Calendar";
 import { formatTaskDate } from "../../utils/taskHierarchy";
@@ -54,18 +54,36 @@ export default function TaskOptionalProperties({
   const instance = useId();
   const id = (field: string) =>
     compact ? `${instance}-${field}` : `task-${field}`;
+  const selected = project.participants.filter((worker) =>
+    responsible.map(Number).includes(Number(worker.id)),
+  );
 
   return (
     <>
       {canAssign ? (
-        <ResponsiblePicker
-          compact={compact}
-          projectId={project.id}
-          participants={project.participants}
-          value={responsible}
+        <TaskProperty
+          id={id("responsible")}
+          label="Responsables"
+          icon={UserIcon}
           error={errors["task-responsible"]}
-          onChange={onResponsible}
-        />
+          compact={compact}
+          selected={responsible.length > 0}
+          content={compact ? <UserIcon className="size-4" /> : undefined}
+          value={
+            responsible.length
+              ? selected.map((person) => person.name).join(", ") ||
+                "Responsables no disponibles"
+              : "Sin persona asignada"
+          }
+        >
+          {() => (
+            <AssigneeSelector
+              project={{ participants: project.participants }}
+              value={responsible}
+              onChange={onResponsible}
+            />
+          )}
+        </TaskProperty>
       ) : (
         <TaskProperty
           id={id("responsible")}
@@ -170,3 +188,5 @@ export default function TaskOptionalProperties({
     </>
   );
 }
+
+

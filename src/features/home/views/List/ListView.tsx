@@ -24,11 +24,12 @@ import QuickTaskRow from "../../shared/QuickTaskRow";
 import TaskGroupLabel from "./components/TaskGroupLabel";
 import TaskTableSkeleton from "./components/TaskTableSkeleton";
 import TaskRow from "./components/TaskTable/TaskRow";
-import TaskTable from "./components/TaskTable/TaskTable";
+import TaskTable, { TaskTableHeader } from "./components/TaskTable/TaskTable";
 import type { TaskChanges, TaskRowModel } from "./components/TaskTable/types";
 import { useList } from "./hooks/useList";
 import { useMyTasksFilter } from "../../hooks/useMyTasksFilter";
 import { useTaskGrouping } from "../../hooks/useTaskGrouping";
+import CirclePlusIcon from "../../../../shared/icons/CirclePlusIcon";
 
 interface ListViewProps {
   project: Project;
@@ -270,7 +271,6 @@ export default function ListView({
                 type="button"
                 size="xs"
                 onClick={() => setAction({ kind: "create" })}
-                aria-label="Crear nueva tarea"
               >
                 <PlusIcon className="size-4" />
                 Tarea
@@ -292,9 +292,10 @@ export default function ListView({
 
       <div
         ref={region}
-        className="relative min-h-0 flex-1 overflow-y-auto overflow-x-auto pb-6"
+        className="relative min-h-0 flex-1 overflow-y-auto overflow-x-auto pl-8 pb-6"
       >
         {loading && <TaskTableSkeleton />}
+        {!loading && visibleGroups.length > 0 && <TaskTableHeader />}
         {!loading && visibleGroups.length === 0 && !search.trim() && (
           <div className="flex mt-12">
             <EmptyState
@@ -321,12 +322,10 @@ export default function ListView({
                 key={group.key}
                 data-group-key={group.key}
               >
-                <h2 className="sticky top-0 z-10 mb-1 px-3 py-1 text-xs">
+                <h2 className="mt-2 py-1 text-xs">
                   <button
                     type="button"
-                    className="sticky left-0 inline-flex cursor-pointer items-center gap-2 text-xs text-neutral-400"
-                    aria-expanded={open}
-                    aria-controls={groupId}
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-neutral-400  dark:text-neutral-500"
                     onClick={() =>
                       setCollapsed((current) => {
                         const next = new Set(current);
@@ -367,10 +366,8 @@ export default function ListView({
                   </button>
                 </h2>
 
-                <div id={groupId} hidden={!open} className="pl-8">
-                  <TaskTable groupName={group.name}>
-                    {rows(group.roots, group)}
-                  </TaskTable>
+                <div id={groupId} hidden={!open}>
+                  <TaskTable>{rows(group.roots, group)}</TaskTable>
 
                   {canCreateGroup && draftGroup === group.key ? (
                     <QuickTaskRow
@@ -403,7 +400,8 @@ export default function ListView({
                     canCreateGroup && (
                       <button
                         id={`${listId}-${encodeURIComponent(group.key)}-create`}
-                        className="flex w-full cursor-pointer font-medium items-center gap-2.5 py-1.5 text-left text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-100"
+                        className="flex w-full cursor-pointer items-center gap-1.5 py-1.5 text-left text-xs font-medium 
+                        text-neutral-600 dark:text-neutral-400 opacity-0 hover:opacity-100"
                         type="button"
                         onClick={() => {
                           if (!pendingQuickTask.current)
@@ -411,7 +409,7 @@ export default function ListView({
                         }}
                       >
                         <span className="size-5 shrink-0" />
-                        <PlusIcon className="size-4 shrink-0" />
+                        <CirclePlusIcon className="size-4 shrink-0" />
                         <span>Añadir tarea</span>
                       </button>
                     )

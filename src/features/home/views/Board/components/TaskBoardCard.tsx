@@ -17,6 +17,7 @@ export interface TaskCardView {
   catalogs: ProjectCatalogs;
   childrenMap: Map<number, Task[]>;
   expandedParents: Set<number>;
+  searching: boolean;
   onAction: (
     kind: TaskActionKind | "create",
     id: number,
@@ -52,12 +53,13 @@ export default function TaskBoardCard({
     catalogs,
     childrenMap,
     expandedParents,
+    searching,
     onAction,
     onPatch,
     onToggleChildren,
   } = view;
   const children = overlay ? [] : (childrenMap.get(task.id) ?? []);
-  const expanded = expandedParents.has(task.id);
+  const expanded = searching || expandedParents.has(task.id);
 
   const dragId = dragPrefix ? `${dragPrefix}:${task.id}` : String(task.id);
   const { listeners, setNodeRef } = useDraggable({

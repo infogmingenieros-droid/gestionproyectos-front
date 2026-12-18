@@ -6,7 +6,7 @@ export default function TaskStartDateCell({ view }: { view: TaskFieldView }) {
   const { task, onPatch } = view;
 
   return (
-    <td className="h-12 p-1">
+    <td className="h-10">
       <div className="group relative flex h-full w-full items-center">
         <div className="flex h-full w-full items-center gap-1.5 rounded-md border border-transparent px-2 text-xs text-neutral-700 group-hover:border-neutral-300 dark:text-neutral-300 dark:group-hover:border-neutral-700">
           <CalendarIcon

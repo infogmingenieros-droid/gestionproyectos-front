@@ -14,13 +14,13 @@ export default function FavoritesNav() {
   if (items.length === 0) return null;
 
   return (
-    <NavGroup title="Favoritos">
+    <NavGroup title="Favoritos" defaultOpen={false}>
       <ul className="flex flex-col gap-0.5">
         {items.map((item) => {
           const Icon = item.task_id ? ListIcon : FolderIcon;
           return (
             <li key={keyOf(item)} className="min-w-0">
-              <div className="group badge min-w-0">
+              <div className="group badge min-w-0 [&:has(.nav-action:hover)]:bg-transparent dark:[&:has(.nav-action:hover)]:bg-transparent">
                 <Link
                   data-task-id={item.task_id ?? undefined}
                   data-project-id={item.project_id}
@@ -36,10 +36,10 @@ export default function FavoritesNav() {
                 </Link>
                 <button
                   type="button"
-                  className="invisible inline-flex items-center justify-center rounded-md p-1 text-neutral-500 hover:bg-neutral-200 dark:text-neutral-400 dark:hover:bg-neutral-700 group-hover:visible"
+                  className="nav-action hidden group-hover:block shrink-0 rounded-md p-1 hover:bg-neutral-200 dark:hover:bg-neutral-700"
                   onClick={() => remove(item)}
                 >
-                  <XIcon className="size-3" />
+                  <XIcon className="size-3.5" />
                 </button>
               </div>
             </li>

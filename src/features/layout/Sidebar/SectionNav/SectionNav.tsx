@@ -33,7 +33,7 @@ export default function SectionNav({
     (isTeams && teamsLoading);
 
   return (
-    <aside className="flex h-full min-h-0 w-full shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 md:w-66 p-0.5">
+    <aside className="flex h-full min-h-0 w-full shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 md:w-68 p-0.5">
       <header className="flex items-center px-3 py-2">
         <h2 className="m-0 text-base font-medium text-neutral-700 dark:text-neutral-100">
           {activeModule.label}
@@ -53,12 +53,8 @@ export default function SectionNav({
             onNavigate();
         }}
       >
-        {isHome && (
-          <HomeNav items={items} pathname={pathname} canManage={canManage} />
-        )}
-        {isTeams && (
-          <TeamsNav items={items} pathname={pathname} canManage={canManage} />
-        )}
+        {isHome && <HomeNav items={items} pathname={pathname} />}
+        {isTeams && <TeamsNav items={items} pathname={pathname} />}
         {isOrganization && (
           <OrganizationNav items={items} pathname={pathname} />
         )}

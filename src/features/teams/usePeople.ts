@@ -71,11 +71,11 @@ export function usePeople() {
         message: "Los datos del trabajador se guardaron correctamente.",
       });
     },
-    onError: () => {
+    onError: (error) => {
       addToast({
         icon: "error",
         title: "No se pudo actualizar",
-        message: "Revisa los datos e inténtalo de nuevo.",
+        message: errorText(error),
       });
     },
   });

@@ -1,6 +1,7 @@
-﻿import type { Project } from "../../../../../core/interfaces/task.interface";
-import { avatarFor } from "../../../../../shared/components/Avatar/avatarUtils";
-import SuccessIcon from "../../../../../shared/icons/feedback/SuccessIcon";
+﻿import { useState } from "react";
+import type { Project } from "../../../../../core/interfaces/task.interface";
+import Avatar from "../../../../../shared/components/Avatar/Avatar";
+import Input from "../../../../../shared/components/Input/Input";
 import UserIcon from "../../../../../shared/icons/user/UserIcon";
 
 export default function AssigneeSelector({
@@ -12,57 +13,64 @@ export default function AssigneeSelector({
   value: number[];
   onChange: (value: number[]) => void;
 }) {
+  const [query, setQuery] = useState("");
+  const allowed = new Set(project.participants.map((person) => Number(person.id)));
+  const selected = new Set(value.map(Number).filter((id) => allowed.has(id)));
+  const term = query.trim().toLocaleLowerCase("es");
+  const people = term
+    ? project.participants.filter((person) =>
+        person.name.toLocaleLowerCase("es").includes(term),
+      )
+    : project.participants;
+  const none = selected.size === 0;
+
   function toggle(id: number) {
-    const numId = Number(id);
-    const current = value.map(Number);
-    onChange(
-      current.includes(numId)
-        ? current.filter((item) => item !== numId)
-        : [...current, numId],
-    );
+    const next = new Set(selected);
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      next.add(id);
+    }
+    onChange(Array.from(next));
   }
 
-  const numericValues = value.map(Number);
-  const none = numericValues.length === 0;
-
   return (
-    <div className="grid w-full gap-0.5">
-      <button
-        type="button"
-        className={
-          "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs " +
-          (none
-            ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
-            : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800")
-        }
-        onClick={() => onChange([])}
-      >
-        <UserIcon className="size-4 shrink-0 text-neutral-400" />
-        <span className="flex-1 truncate">Sin responsable</span>
-        {none && <SuccessIcon className="size-3.5 shrink-0" />}
-      </button>
-      {project.participants.map((person) => {
-        const selected = numericValues.includes(Number(person.id));
-        return (
-          <button
-            type="button"
-            key={person.id}
-            className={
-              "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs " +
-              (selected
-                ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
-                : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800")
-            }
-            onClick={() => toggle(person.id)}
-          >
-            <span className="inline-grid size-5 shrink-0 place-items-center rounded-full bg-sky-700 text-[10px] text-neutral-100">
-              {avatarFor(person.name)}
-            </span>
-            <span className="min-w-0 flex-1 truncate">{person.name}</span>
-            {selected && <SuccessIcon className="size-3.5 shrink-0" />}
-          </button>
-        );
-      })}
+    <div className="flex w-full flex-col gap-2">
+      <Input
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Buscar persona"
+      />
+      <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto">
+        <button
+          type="button"
+          onClick={() => onChange([])}
+          className={`flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800 ${none ? "bg-neutral-100 dark:bg-neutral-800" : ""}`}
+        >
+          <span className="flex size-5 shrink-0 items-center justify-center text-neutral-400 dark:text-neutral-500">
+            <UserIcon className="size-3.5" />
+          </span>
+          <span className="min-w-0 flex-1 truncate">Sin responsable</span>
+        </button>
+
+        {people.map((person) => {
+          const id = Number(person.id);
+          const isSelected = selected.has(id);
+          return (
+            <button
+              key={person.id}
+              type="button"
+              onClick={() => toggle(id)}
+              className={`flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800 ${isSelected ? "bg-neutral-100 dark:bg-neutral-800" : ""}`}
+            >
+              <Avatar name={person.name} size="xs" />
+              <span className="min-w-0 flex-1 truncate capitalize">
+                {person.name}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

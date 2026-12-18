@@ -1,7 +1,10 @@
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { listAreas } from "../../../../core/services/organizationService";
+import { setProjectFavorite } from "../../../../core/services/projectService";
+import { errorText } from "../../../../core/api/httpClient";
 import { useAuth } from "../../../../hooks/useAuth";
+import { useToast } from "../../../../hooks/useToast";
 import { useProjects } from "../../../home/hooks/useProjects";
 import type { Area } from "../../../../core/interfaces/organization.interface";
 import type {
@@ -29,6 +32,29 @@ export function useProjectsByArea() {
     enabled: showAllAreas,
     select: (data) =>
       Array.isArray(data) ? data.filter((area) => area.active) : [],
+  });
+
+  const queryClient = useQueryClient();
+  const { addToast } = useToast();
+
+  const favoriteMutation = useMutation({
+    mutationFn: (project: ProjectSummary) =>
+      setProjectFavorite(project.id, true),
+    onSuccess: async (_, project) => {
+      await queryClient.invalidateQueries({ queryKey: ["favorites"] });
+      addToast({
+        icon: "success",
+        title: "Añadido a favoritos",
+        message: `"${project.name}" está en tus favoritos.`,
+      });
+    },
+    onError: (error) => {
+      addToast({
+        icon: "error",
+        title: "No se pudo añadir a favoritos",
+        message: errorText(error),
+      });
+    },
   });
 
   const groups = useMemo<ProjectAreaGroup[]>(() => {
@@ -70,5 +96,6 @@ export function useProjectsByArea() {
     grouped: showAllAreas,
     isAdmin,
     isLoading: projectsLoading || areasLoading,
+    addFavorite: (project: ProjectSummary) => favoriteMutation.mutate(project),
   };
 }

@@ -73,6 +73,7 @@ export default function ShareProjectModal({
                   <ListIcon className="size-4" />
                   {project.name}
                 </span>
+                con un equipo o trabajador
               </p>
             </div>
             <button
@@ -138,7 +139,7 @@ export default function ShareProjectModal({
                   <span className="flex items-center gap-2">
                     <ChevronIcon
                       fill
-                      className={`size-3 text-neutral-500 dark:text-neutral-400${openWorkers ? " rotate-90" : ""}`}
+                      className={`size-3 text-neutral-500 dark:text-neutral-400 ${openWorkers ? "" : "-rotate-90"}`}
                     />
                     <UserIcon className="size-4" />
                     Trabajadores
@@ -212,7 +213,7 @@ export default function ShareProjectModal({
                   <span className="flex items-center gap-2">
                     <ChevronIcon
                       fill
-                      className={`size-3 text-neutral-500 dark:text-neutral-400${openTeams ? " rotate-90" : ""}`}
+                      className={`size-3 text-neutral-500 dark:text-neutral-400 ${openTeams ? "" : "-rotate-90"}`}
                     />
                     <TeamsIcon className="size-4" />
                     Equipos del Área
@@ -266,11 +267,6 @@ export default function ShareProjectModal({
                         )}
                       </div>
                     ))}
-                    {teamsList.length === 0 && (
-                      <p className="m-0 py-2 text-sm text-neutral-500 dark:text-neutral-400">
-                        No hay equipos para mostrar.
-                      </p>
-                    )}
                   </div>
                 )}
               </div>

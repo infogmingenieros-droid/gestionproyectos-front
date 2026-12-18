@@ -1,51 +1,32 @@
 import { useState } from "react";
-import { Link } from "react-router";
 import Avatar from "../../../../shared/components/Avatar/Avatar";
 import { projectPath } from "../../../../routes";
-import ListIcon from "../../../../shared/icons/nav/ListIcon";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectForm from "../../../organization/components/ProjectForm/ProjectForm";
+import ProjectRow, { type ProjectRowState } from "./ProjectRow";
 import { useProjectsByArea } from "./useProjectsByArea";
 import NavEmptyState from "../../../../shared/states/NavEmptyState/NavEmptyState";
-import type { ProjectSummary } from "../../../../core/interfaces/project.interface";
 
 interface ProjectsByAreaProps {
   currentPath: string;
 }
 
-function isProjectActive(projectId: number, currentPath: string) {
-  const path = projectPath(projectId);
-  return currentPath === path || currentPath.startsWith(`${path}/`);
-}
-
-function ProjectLink({
-  project,
-  currentPath,
-}: {
-  project: ProjectSummary;
-  currentPath: string;
-}) {
-  const active = isProjectActive(project.id, currentPath);
-
-  return (
-    <Link
-      to={projectPath(project.id)}
-      className={`badge min-w-0 ${
-        active
-          ? "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
-          : ""
-      }`}
-    >
-      <ListIcon className="size-4 shrink-0" />
-      <span className="min-w-0 flex-1 truncate">{project.name}</span>
-    </Link>
-  );
-}
-
 export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
-  const { groups, projects, grouped, isAdmin, isLoading } = useProjectsByArea();
+  const { groups, projects, grouped, isAdmin, isLoading, addFavorite } =
+    useProjectsByArea();
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [creatingAreaId, setCreatingAreaId] = useState<number | null>(null);
+  const [menuId, setMenuId] = useState<number | null>(null);
+  const [renamingId, setRenamingId] = useState<number | null>(null);
+
+  const rowState: ProjectRowState = {
+    menuId,
+    setMenuId,
+    canRename: isAdmin,
+    renamingId,
+    rename: setRenamingId,
+    favorite: addFavorite,
+  };
 
   if (isLoading) return null;
 
@@ -63,9 +44,12 @@ export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
     return (
       <ul className="flex flex-col gap-0.5">
         {projects.map((project) => (
-          <li key={project.id} className="min-w-0">
-            <ProjectLink project={project} currentPath={currentPath} />
-          </li>
+          <ProjectRow
+            key={project.id}
+            project={project}
+            currentPath={currentPath}
+            state={rowState}
+          />
         ))}
       </ul>
     );
@@ -75,14 +59,15 @@ export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
     <>
       <ul className="flex flex-col gap-0.5">
         {groups.map((area) => {
-          const hasActive = area.projects.some((project) =>
-            isProjectActive(project.id, currentPath),
-          );
+          const hasActive = area.projects.some((project) => {
+            const path = projectPath(project.id);
+            return currentPath === path || currentPath.startsWith(`${path}/`);
+          });
           const isOpen = expanded[area.id] ?? hasActive;
 
           return (
             <li key={area.id} className="min-w-0">
-              <div className="group badge w-full min-w-0">
+              <div className="group badge w-full min-w-0 [&:has(.nav-action:hover)]:bg-transparent dark:[&:has(.nav-action:hover)]:bg-transparent">
                 <button
                   type="button"
                   onClick={() =>
@@ -103,9 +88,8 @@ export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
                 {isAdmin && (
                   <button
                     type="button"
-                    aria-label={`Crear proyecto en ${area.name}`}
                     onClick={() => setCreatingAreaId(area.id)}
-                    className="shrink-0 rounded-md p-1 text-neutral-500 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-neutral-200 dark:text-neutral-400 dark:hover:bg-neutral-700"
+                    className="nav-action hidden group-hover:block shrink-0 rounded-md p-1 hover:bg-neutral-200 dark:hover:bg-neutral-700"
                   >
                     <PlusIcon className="size-3.5" />
                   </button>
@@ -115,9 +99,12 @@ export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
               {isOpen && (
                 <ul className="ml-4 mt-1 flex flex-col gap-0.5 border-l border-neutral-200 pl-2 dark:border-neutral-800">
                   {area.projects.map((project) => (
-                    <li key={project.id} className="min-w-0">
-                      <ProjectLink project={project} currentPath={currentPath} />
-                    </li>
+                    <ProjectRow
+                      key={project.id}
+                      project={project}
+                      currentPath={currentPath}
+                      state={rowState}
+                    />
                   ))}
                 </ul>
               )}

@@ -26,7 +26,7 @@ export default function NavLinks({ items, pathname }: NavLinksProps) {
               <span className="min-w-0 flex-1 truncate">{item.title}</span>
             </Link>
             {item.children && item.children.length > 0 && (
-              <ul className="ml-4 mt-1 flex list-none flex-col gap-0.5 border-l border-neutral-200 pl-2 dark:border-neutral-800">
+              <ul className="ml-4 mt-1 flex list-none flex-col gap-0.5 border-l border-neutral-200 pl-1 dark:border-neutral-800">
                 {item.children.map((child) => {
                   const ChildIcon = child.Icon;
                   const childActive = pathname === child.path;

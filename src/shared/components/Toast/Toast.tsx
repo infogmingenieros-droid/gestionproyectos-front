@@ -47,7 +47,7 @@ function ToastItem({
     >
       <div className="flex items-center gap-2">
         <Icon className={`size-4 ${color}`} fill={true} />
-        <p className="m-0 flex-1 text-xs font-medium text-neutral-700 dark:text-neutral-300">
+        <p className="m-0 flex-1 text-sm font-medium text-neutral-700 dark:text-neutral-300">
           {toast.title}
         </p>
         <button
@@ -58,7 +58,7 @@ function ToastItem({
           <XIcon className="size-4" />
         </button>
       </div>
-      <p className="m-0 mt-2 pl-6 text-xs text-neutral-500 dark:text-neutral-400">
+      <p className="m-0 mt-1 pl-6 text-sm text-neutral-500 dark:text-neutral-400">
         {toast.message}
       </p>
     </div>

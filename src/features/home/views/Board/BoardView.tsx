@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import Button from "../../../../shared/components/Button/Button";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
@@ -59,7 +59,7 @@ export default function BoardView({
     () => ({ ...preferences, separatePeople: true, separateLabels: true }),
     [preferences],
   );
-  const { groups } = useTaskGrouping(
+  const { hierarchy, groups } = useTaskGrouping(
     myTasks.tasks,
     search,
     states,
@@ -70,16 +70,10 @@ export default function BoardView({
   const [expandedParents, setExpandedParents] = useState<Set<number>>(
     new Set(),
   );
-  const parentIds = useMemo(() => {
-    const ids = new Set(myTasks.tasks.map((task) => task.id));
-    return new Set(
-      myTasks.tasks.flatMap((task) =>
-        task.parent_id !== null && ids.has(task.parent_id)
-          ? [task.parent_id]
-          : [],
-      ),
-    );
-  }, [myTasks.tasks]);
+  const parentIds = useMemo(
+    () => new Set(hierarchy.children.keys()),
+    [hierarchy.children],
+  );
   const allExpanded =
     parentIds.size > 0 && [...parentIds].every((id) => expandedParents.has(id));
 
@@ -121,7 +115,7 @@ export default function BoardView({
   }
 
   return (
-    <section aria-label="Tablero" className="flex min-h-0 flex-1 flex-col">
+    <section className="flex min-h-0 flex-1 flex-col">
       <ProjectToolbar
         action={
           <div className="flex items-center gap-1.5">
@@ -145,7 +139,6 @@ export default function BoardView({
                 type="button"
                 size="xs"
                 onClick={() => setAction({ kind: "create" })}
-                aria-label="Crear nueva tarea"
               >
                 <PlusIcon className="size-4" />
                 Tarea
@@ -171,6 +164,8 @@ export default function BoardView({
         project={project}
         tasks={myTasks.tasks}
         groups={groups}
+        visibleIds={hierarchy.visible}
+        searching={Boolean(search.trim())}
         preferences={preferences}
         catalogs={catalogs}
         expandedParents={expandedParents}

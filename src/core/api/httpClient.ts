@@ -44,6 +44,27 @@ function isRead(method?: string): boolean {
   return READ_METHODS.includes(method ?? "get");
 }
 
+function payloadText(value: unknown): string | undefined {
+  if (typeof value === "string") return value.trim() || undefined;
+  if (Array.isArray(value)) {
+    const text = value
+      .map(payloadText)
+      .filter((entry): entry is string => Boolean(entry))
+      .join(" ")
+      .trim();
+    return text || undefined;
+  }
+  if (value && typeof value === "object") {
+    const text = Object.values(value)
+      .map(payloadText)
+      .filter((entry): entry is string => Boolean(entry))
+      .join(" ")
+      .trim();
+    return text || undefined;
+  }
+  return undefined;
+}
+
 function normalizeError(failure: unknown): unknown {
   if (
     failure instanceof ApiError ||
@@ -57,17 +78,14 @@ function normalizeError(failure: unknown): unknown {
       ? (body as Record<string, unknown>)
       : undefined;
   const detail =
-    payload?.detail ??
-    payload?.message ??
-    payload?.error ??
-    (payload
-      ? Object.values(payload).find((value) => typeof value === "string")
-      : undefined) ??
-    failure.message ??
-    "No se pudo completar la solicitud";
-  const error = new ApiError(
-    Array.isArray(detail) ? detail.map(String).join(" ") : String(detail),
-  );
+    payloadText(payload?.detail) ??
+    payloadText(payload?.message) ??
+    payloadText(payload?.error) ??
+    payloadText(payload) ??
+    (failure.response
+      ? "No se pudo completar la solicitud"
+      : "No se pudo conectar con el servidor");
+  const error = new ApiError(detail);
   error.status = failure.response?.status;
   error.payload = payload;
   return error;

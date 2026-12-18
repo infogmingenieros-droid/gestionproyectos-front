@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createTask } from "../../../core/services/taskService";
 import { createPublication } from "../../../core/services/publicationService";
 import { useToast } from "../../../hooks/useToast";
+import { errorText } from "../../../core/api/httpClient";
 import type { ProjectSummary } from "../../../core/interfaces/project.interface";
 import type { TaskFormPayload } from "../../../core/interfaces/task.interface";
 import type { PublicationCreateData } from "../../../core/interfaces/publication.interface";
@@ -29,11 +30,11 @@ export function useHomeActions(project: ProjectSummary | null) {
         message: "La tarea se añadió correctamente.",
       });
     },
-    onError: () => {
+    onError: (error) => {
       addToast({
         icon: "error",
         title: "No se pudo crear la tarea",
-        message: "Revisa los datos e inténtalo de nuevo.",
+        message: errorText(error),
       });
     },
   });
@@ -52,11 +53,11 @@ export function useHomeActions(project: ProjectSummary | null) {
         message: "La publicación se guardó correctamente.",
       });
     },
-    onError: () => {
+    onError: (error) => {
       addToast({
         icon: "error",
         title: "No se pudo crear la publicación",
-        message: "Revisa los datos e inténtalo de nuevo.",
+        message: errorText(error),
       });
     },
   });

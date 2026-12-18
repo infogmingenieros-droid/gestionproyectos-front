@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import Avatar from "../../../../../../../shared/components/Avatar/Avatar";
-import UserIcon from "../../../../../../../shared/icons/user/UserIcon";
 import AssigneeSelector from "../../../../../shared/task-fields/ResponsiblePicker/AssigneeSelector";
 import { taskAssignees } from "../../../../../utils/taskAssignees";
 import type { TaskFieldView } from "../types";
+import UserPlusIcon from "../../../../../../../shared/icons/user/UserPlusIcon";
 
 export default function TaskAssigneeCell({ view }: { view: TaskFieldView }) {
   const { task, project, onPatch } = view;
@@ -31,7 +31,7 @@ export default function TaskAssigneeCell({ view }: { view: TaskFieldView }) {
   };
 
   return (
-    <td className="h-12 p-1">
+    <td className="h-10">
       <div ref={container} className="relative h-full w-full">
         <button
           type="button"
@@ -49,7 +49,7 @@ export default function TaskAssigneeCell({ view }: { view: TaskFieldView }) {
                   <Avatar
                     key={person.id}
                     name={person.name}
-                    size="sm"
+                    size="xs"
                     className="rounded-full"
                   />
                 ))}
@@ -60,14 +60,14 @@ export default function TaskAssigneeCell({ view }: { view: TaskFieldView }) {
               )}
             </span>
           ) : (
-            <UserIcon
+            <UserPlusIcon
               className="size-4 shrink-0 text-neutral-400"
               fill={false}
             />
           )}
         </button>
         {open && (
-          <div className="absolute left-0 top-full z-30 mt-1 w-72 rounded-md border border-neutral-200 bg-white p-3 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+          <div className="popup absolute left-0 top-full mt-1 w-72">
             <AssigneeSelector
               project={project}
               value={selectedIds}
@@ -79,3 +79,5 @@ export default function TaskAssigneeCell({ view }: { view: TaskFieldView }) {
     </td>
   );
 }
+
+

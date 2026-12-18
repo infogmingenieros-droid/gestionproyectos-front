@@ -6,6 +6,7 @@ import { useProjectTasks } from "./useProjectTasks";
 import { createTask } from "../../../core/services/taskService";
 import { createPublication } from "../../../core/services/publicationService";
 import { useToast } from "../../../hooks/useToast";
+import { errorText } from "../../../core/api/httpClient";
 import type { ProjectSummary } from "../../../core/interfaces/project.interface";
 import type { Task } from "../../../core/interfaces/task.interface";
 
@@ -95,11 +96,11 @@ export function useHome() {
         message: "La tarea se añadió correctamente.",
       });
     },
-    onError: () => {
+    onError: (error) => {
       addToast({
         icon: "error",
         title: "No se pudo crear la tarea",
-        message: "Revisa los datos e inténtalo de nuevo.",
+        message: errorText(error),
       });
     },
   });
@@ -128,11 +129,11 @@ export function useHome() {
         message: "La publicación se creó con éxito.",
       });
     },
-    onError: () => {
+    onError: (error) => {
       addToast({
         icon: "error",
         title: "No se pudo crear la publicación",
-        message: "Revisa los datos e inténtalo de nuevo.",
+        message: errorText(error),
       });
     },
   });

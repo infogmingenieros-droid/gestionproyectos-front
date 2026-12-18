@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import type { TaskFieldView } from "../types";
 import { themeColor } from "../../../../../utils/themePresentation";
 import TaskStateBadge from "../../../../../../../shared/components/TaskStateBadge/TaskStateBadge";
@@ -21,7 +21,7 @@ export default function TaskStateCell({ view }: { view: TaskFieldView }) {
   const states = project.task_states.states;
 
   return (
-    <td className="h-12 p-1">
+    <td className="h-10">
       <div ref={container} className="relative h-full w-full">
         <button
           type="button"
@@ -36,9 +36,8 @@ export default function TaskStateCell({ view }: { view: TaskFieldView }) {
         </button>
 
         {open && (
-          <div className="absolute left-0 top-full z-30 mt-1 min-w-40 rounded-md border border-neutral-200 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+          <div className="popup absolute left-0 top-full mt-1 min-w-40">
             {states.map((state) => {
-              const isSelected = task.state_code === state.code;
               const stateTone = themeColor(state.tema?.color);
               const StateItemIcon = getIcon(state.tema?.icono);
 
@@ -50,11 +49,7 @@ export default function TaskStateCell({ view }: { view: TaskFieldView }) {
                     void onState(task, { state_code: state.code });
                     setOpen(false);
                   }}
-                  className={`flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-neutral-100 dark:hover:bg-neutral-700 ${
-                    isSelected
-                      ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-700 dark:text-neutral-100"
-                      : "text-neutral-700 dark:text-neutral-300"
-                  }`}
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
                   <StateItemIcon className="size-4" fill />
                   <span
@@ -63,7 +58,7 @@ export default function TaskStateCell({ view }: { view: TaskFieldView }) {
                     }}
                     className="h-2 w-2 rounded-full"
                   />
-                  <span className="truncate">{state.name}</span>
+                  <span className="min-w-0 flex-1 truncate">{state.name}</span>
                 </button>
               );
             })}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import type { EditTaskPayload, Project, Task } from "../../types";
 import { taskAssignees } from "../../utils/taskAssignees";
 import Avatar from "../../../../shared/components/Avatar/Avatar";
@@ -69,7 +69,7 @@ export default function AssigneePopup({
       {open && (
         <div
           ref={panel}
-          className="fixed z-50 w-72 max-w-full overflow-y-auto rounded-md border border-neutral-200 bg-white p-2 text-xs text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+          className="popup fixed w-72 max-w-full overflow-y-auto"
         >
           <AssigneeSelector
             project={project}
@@ -81,3 +81,6 @@ export default function AssigneePopup({
     </>
   );
 }
+
+
+

@@ -12,7 +12,7 @@ export default function AppHeader({ onToggleNav }: AppHeaderProps) {
     "inline-flex items-center justify-center rounded-md p-1 text-neutral-500 hover:bg-neutral-200 dark:text-neutral-400 dark:hover:bg-neutral-800";
 
   return (
-    <header className="flex h-8 shrink-0 items-center justify-between">
+    <header className="flex h-9 shrink-0 items-center justify-between">
       <button
         type="button"
         onClick={onToggleNav}

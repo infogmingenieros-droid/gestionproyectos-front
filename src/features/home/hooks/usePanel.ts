@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+﻿import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { errorText } from "../../../core/api/httpClient";
 import type { Area } from "../../../core/interfaces/organization.interface";
 import type {
@@ -23,12 +23,15 @@ export function usePanel(projectId: number) {
   const save = useMutation({
     mutationFn: (patch: Partial<CreateProjectPayload>) =>
       updateProject(projectId, patch),
-    onSuccess: (updated) => {
+    onSuccess: (updated, patch) => {
       queryClient.setQueryData<Project | null>(
         ["project", projectId],
         (prev) => (prev ? { ...prev, ...updated } : updated),
       );
       void queryClient.invalidateQueries({ queryKey: ["projects"] });
+      if (patch.name !== undefined) {
+        addToast({ icon: "success", title: "Nombre actualizado", message: "El nombre del proyecto se guardó correctamente." });
+      }
     },
     onError: (err) => {
       addToast({
@@ -55,8 +58,8 @@ export function usePanel(projectId: number) {
       if (value && endDate && value > endDate.slice(0, 10)) {
         addToast({
           icon: "alert",
-          title: "Fecha de inicio inválida",
-          message: "El inicio no puede ser posterior a la fecha límite.",
+          title: "Fecha de inicio invÃ¡lida",
+          message: "El inicio no puede ser posterior a la fecha lÃ­mite.",
         });
         return false;
       }
@@ -67,8 +70,8 @@ export function usePanel(projectId: number) {
       if (value && startDate && value < startDate.slice(0, 10)) {
         addToast({
           icon: "alert",
-          title: "Fecha límite inválida",
-          message: "La fecha límite no puede ser anterior al inicio.",
+          title: "Fecha lÃ­mite invÃ¡lida",
+          message: "La fecha lÃ­mite no puede ser anterior al inicio.",
         });
         return false;
       }
@@ -77,3 +80,5 @@ export function usePanel(projectId: number) {
     },
   };
 }
+
+

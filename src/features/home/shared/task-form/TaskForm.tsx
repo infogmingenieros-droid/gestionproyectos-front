@@ -52,7 +52,6 @@ export default function TaskForm({
     dueDate,
     setDueDate,
     startDate,
-    setStartDate,
     responsible,
     setResponsible,
     labels,
@@ -63,7 +62,6 @@ export default function TaskForm({
     busy,
     canAssign,
     canConfigure,
-    creationMin,
     submit,
     configured,
     handleCheckCreation,
@@ -90,7 +88,7 @@ export default function TaskForm({
         submitLabel={
           operation.task ? "Guardar" : parent ? "Crear subtarea" : "Crear tarea"
         }
-        size="lg"
+        size="md"
         submitting={busy}
         submitDisabled={uncertainCreation || blocked}
         onClose={onClose}
@@ -112,9 +110,6 @@ export default function TaskForm({
           />
         </div>
         <div className="col-span-2 grid min-w-0 gap-1">
-          <label className="sr-only" htmlFor="task-description">
-            Descripción (opcional)
-          </label>
           <textarea
             readOnly={Boolean(operation.task && !project.permissions.manage)}
             rows={3}
@@ -153,8 +148,6 @@ export default function TaskForm({
             responsible={responsible}
             dueDate={dueDate}
             startDate={startDate}
-            creationMin={operation.task ? undefined : creationMin}
-            onStartDate={setStartDate}
             priority={priority}
             labels={labels}
             onConfigure={() => setConfiguring(true)}

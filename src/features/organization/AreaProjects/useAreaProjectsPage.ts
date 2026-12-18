@@ -10,6 +10,7 @@ import {
 import type { ProjectSummary } from "../../../core/interfaces/project.interface";
 import type { Area, AreaWriteData } from "../../../core/interfaces/organization.interface";
 import { useToast } from "../../../hooks/useToast";
+import { errorText } from "../../../core/api/httpClient";
 
 export type ProjectSort = "asc" | "desc" | "recent" | "oldest";
 
@@ -76,11 +77,11 @@ export function useAreaProjectsPage() {
         queryClient.invalidateQueries({ queryKey: ["projects"] }),
       ]);
     },
-    onError: () => {
+    onError: (error) => {
       addToast({
         icon: "error",
         title: "No se pudo guardar el área",
-        message: "Revisa los datos e inténtalo de nuevo.",
+        message: errorText(error),
       });
     },
   });

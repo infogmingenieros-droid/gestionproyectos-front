@@ -1,35 +1,36 @@
-import FlagIcon from "../../../../shared/icons/FlagIcon";
-import SuccessIcon from "../../../../shared/icons/feedback/SuccessIcon";
-import type { ProjectCatalogs } from "../../../../core/interfaces/project.interface";
+﻿import FlagIcon from "../../../../shared/icons/FlagIcon";
 import { getPriority } from "../../../../shared/components/PriorityBadge/priorityMeta";
+
+type PriorityOption = { code: number; name: string };
 
 export default function PriorityOptions({
   priorities,
   value,
   onChange,
 }: {
-  priorities: ProjectCatalogs["priorities"];
+  priorities: PriorityOption[];
   value: number | null;
   onChange: (value: number | null) => void;
 }) {
   return (
-    <div role="group" aria-label="Prioridad" className="grid gap-1">
-      {[{ code: null, name: "Sin prioridad" }, ...priorities].map((item) => (
-        <button
-          key={String(item.code)}
-          type="button"
-          aria-pressed={value === item.code}
-          onClick={() => onChange(item.code)}
-          className="flex cursor-pointer items-center gap-2 rounded-md border border-neutral-200 px-3 py-2 text-left text-xs text-neutral-700 hover:bg-neutral-100 aria-pressed:bg-neutral-100 aria-pressed: dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:aria-pressed:bg-neutral-800"
-        >
-          <FlagIcon
-            className={`size-4 shrink-0 ${getPriority(item.code).textClass}`}
-            fill
-          />
-          <span className="flex-1">{item.name}</span>
-          {value === item.code && <SuccessIcon className="size-4 shrink-0" />}
-        </button>
-      ))}
+    <div className="flex w-full flex-col gap-0.5">
+      {[{ code: null, name: "Sin prioridad" }, ...priorities].map((item) => {
+        const isSelected = value === item.code;
+        return (
+          <button
+            key={String(item.code)}
+            type="button"
+            onClick={() => onChange(item.code)}
+            className={`flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800 ${isSelected ? "bg-neutral-100 dark:bg-neutral-800" : ""}`}
+          >
+            <FlagIcon
+              className={`size-4 shrink-0 ${getPriority(item.code).textClass}`}
+              fill={item.code !== null}
+            />
+            <span className="min-w-0 flex-1 truncate">{item.name}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

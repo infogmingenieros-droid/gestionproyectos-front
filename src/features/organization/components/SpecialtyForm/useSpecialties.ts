@@ -11,6 +11,7 @@ import type {
   SpecialtyWriteData,
 } from "../../../../core/interfaces/organization.interface";
 import { useToast } from "../../../../hooks/useToast";
+import { errorText } from "../../../../core/api/httpClient";
 
 export type SpecialtyModalState =
   | { mode: "create" }
@@ -88,11 +89,11 @@ export const useSpecialties = () => {
       setModal(null);
       await fetch();
       await queryClient.invalidateQueries({ queryKey: ["specialties"] });
-    } catch {
+    } catch (error) {
       addToast({
         icon: "error",
         title: "Error al guardar",
-        message: "No fue posible procesar la especialidad.",
+        message: errorText(error),
       });
     } finally {
       setSubmitting(false);

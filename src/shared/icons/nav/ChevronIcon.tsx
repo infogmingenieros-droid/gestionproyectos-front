@@ -1,5 +1,5 @@
 ﻿import type { IconProps } from "../types";
-// originalmente el icono esta mirando a bajo, ajustar con el token rotate al estilo que se desea
+
 export function ChevronIcon({ className, fill }: IconProps) {
   if (fill) {
     return (
@@ -11,22 +11,25 @@ export function ChevronIcon({ className, fill }: IconProps) {
         fill="currentColor"
         className={className}
       >
-        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-        <path d="M18 9c.852 0 1.297 .986 .783 1.623l-.076 .084l-6 6a1 1 0 0 1 -1.32 .083l-.094 -.083l-6 -6l-.083 -.094l-.054 -.077l-.054 -.096l-.017 -.036l-.027 -.067l-.032 -.108l-.01 -.053l-.01 -.06l-.004 -.057v-.118l.005 -.058l.009 -.06l.01 -.052l.032 -.108l.027 -.067l.07 -.132l.065 -.09l.073 -.081l.094 -.083l.077 -.054l.096 -.054l.036 -.017l.067 -.027l.108 -.032l.053 -.01l.06 -.01l.057 -.004l12.059 -.002z" />
+        <path d="M10.45 15.15a2.2 2.2 0 0 0 3.1 0l4.75-4.75c1.02-1.02.3-2.76-1.14-2.76H6.84c-1.44 0-2.16 1.74-1.14 2.76l4.75 4.75z" />{" "}
       </svg>
     );
   }
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       width="24"
       height="24"
       viewBox="0 0 24 24"
-      fill="currentColor"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className={className}
     >
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M18.707 8.293a1 1 0 0 1 0 1.414l-6 6a1 1 0 0 1 -1.414 0l-6 -6a1 1 0 0 1 1.414 -1.414l5.293 5.293l5.293 -5.293a1 1 0 0 1 1.414 0" />
+      <path d="m7 10 5 5 5-5" />
     </svg>
   );
 }

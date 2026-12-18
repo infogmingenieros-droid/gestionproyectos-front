@@ -15,6 +15,7 @@ import {
   removeMySpecialty,
 } from "../../core/services/workerService";
 import { listSpecialties } from "../../core/services/organizationService";
+import { errorText } from "../../core/api/httpClient";
 
 export function useSettings() {
   const { theme, setTheme } = useTheme();
@@ -89,11 +90,11 @@ export function useSettings() {
       await queryClient.invalidateQueries({ queryKey: ["mySpecialties"] });
       setSelectedSpecialty("");
     },
-    onError: () => {
+    onError: (error) => {
       addToast({
         icon: "error",
         title: "No se pudo agregar",
-        message: "Inténtalo de nuevo.",
+        message: errorText(error),
       });
     },
   });
@@ -103,11 +104,11 @@ export function useSettings() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["mySpecialties"] });
     },
-    onError: () => {
+    onError: (error) => {
       addToast({
         icon: "error",
         title: "No se pudo quitar",
-        message: "Inténtalo de nuevo.",
+        message: errorText(error),
       });
     },
   });
@@ -128,10 +129,7 @@ export function useSettings() {
       addToast({
         icon: "error",
         title: "No se pudo guardar",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Revisa los datos e inténtalo de nuevo.",
+        message: errorText(error),
       });
     }
   }

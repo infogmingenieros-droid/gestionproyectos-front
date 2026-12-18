@@ -1,4 +1,4 @@
-import type { Project, Task, TaskPatchPayload } from "../../types";
+﻿import type { Project, Task, TaskPatchPayload } from "../../types";
 import CalendarIcon from "../../../../shared/icons/CalendarIcon";
 import Calendar from "../task-fields/Calendar";
 import TaskDateValue from "../task-fields/TaskDateValue";
@@ -21,7 +21,7 @@ export default function DueDatePopup({
 }) {
   const { panel, trigger, open, setOpen } = usePopup();
   const isStart = field === "start_date";
-  const title = isStart ? "Fecha de inicio" : "Fecha límite";
+  const title = isStart ? "Fecha de inicio" : "Fecha lÃ­mite";
   const dateValue = isStart ? task.start_date : task.due_date;
 
   const min = isStart
@@ -56,7 +56,7 @@ export default function DueDatePopup({
           <TaskDateValue value={dateValue} short />
         ) : showLabel ? (
           <span className="text-neutral-500 dark:text-neutral-400">
-            {isStart ? "Sin inicio" : "Sin límite"}
+            {isStart ? "Sin inicio" : "Sin lÃ­mite"}
           </span>
         ) : null}
       </button>
@@ -64,7 +64,7 @@ export default function DueDatePopup({
       {open && (
         <div
           ref={panel}
-          className="fixed z-50 w-72 max-w-full overflow-y-auto rounded-md border border-neutral-200 bg-white p-2 text-xs text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+          className="popup fixed w-72 max-w-full overflow-y-auto"
         >
           <Calendar
             label={title}
@@ -79,3 +79,5 @@ export default function DueDatePopup({
     </>
   );
 }
+
+
