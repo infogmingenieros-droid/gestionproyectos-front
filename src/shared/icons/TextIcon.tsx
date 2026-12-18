@@ -9,7 +9,7 @@ function TextIcon({ className, fill = false }: IconProps) {
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
-      strokeLinejoin="round"
+      strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
     >
