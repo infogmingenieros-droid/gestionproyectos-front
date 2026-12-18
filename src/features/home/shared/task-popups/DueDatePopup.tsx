@@ -21,7 +21,7 @@ export default function DueDatePopup({
 }) {
   const { panel, trigger, open, setOpen } = usePopup();
   const isStart = field === "start_date";
-  const title = isStart ? "Fecha de inicio" : "Fecha lÃ­mite";
+  const title = isStart ? "Fecha de inicio" : "Fecha límite";
   const dateValue = isStart ? task.start_date : task.due_date;
 
   const min = isStart
@@ -56,7 +56,7 @@ export default function DueDatePopup({
           <TaskDateValue value={dateValue} short />
         ) : showLabel ? (
           <span className="text-neutral-500 dark:text-neutral-400">
-            {isStart ? "Sin inicio" : "Sin lÃ­mite"}
+            {isStart ? "Sin inicio" : "Sin límite"}
           </span>
         ) : null}
       </button>

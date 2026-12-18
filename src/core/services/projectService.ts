@@ -186,6 +186,10 @@ export async function updateProject(
   return data;
 }
 
+export async function deleteProject(projectId: number): Promise<void> {
+  await httpClient.delete<void>(`projects/${projectId}/`);
+}
+
 export async function getProjectTeamCandidates(
   areaId: number,
 ): Promise<TeamOption[]> {

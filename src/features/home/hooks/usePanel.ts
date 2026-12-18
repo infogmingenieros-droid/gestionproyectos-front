@@ -58,8 +58,8 @@ export function usePanel(projectId: number) {
       if (value && endDate && value > endDate.slice(0, 10)) {
         addToast({
           icon: "alert",
-          title: "Fecha de inicio invÃ¡lida",
-          message: "El inicio no puede ser posterior a la fecha lÃ­mite.",
+          title: "Fecha de inicio inválida",
+          message: "El inicio no puede ser posterior a la fecha límite.",
         });
         return false;
       }
@@ -70,8 +70,8 @@ export function usePanel(projectId: number) {
       if (value && startDate && value < startDate.slice(0, 10)) {
         addToast({
           icon: "alert",
-          title: "Fecha lÃ­mite invÃ¡lida",
-          message: "La fecha lÃ­mite no puede ser anterior al inicio.",
+          title: "Fecha límite inválida",
+          message: "La fecha límite no puede ser anterior al inicio.",
         });
         return false;
       }

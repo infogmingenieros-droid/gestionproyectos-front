@@ -67,12 +67,12 @@ export default function ShareProjectModal({
               <h2 className="mb-1 text-base font-medium text-neutral-800 dark:text-neutral-100">
                 Compartir este proyecto
               </h2>
-              <p className="m-0 flex items-center gap-1 text-sm text-neutral-500 dark:text-neutral-400">
-                Comparte
-                <span className="flex items-center gap-1 text-neutral-800 dark:text-neutral-100">
-                  <ListIcon className="size-4" />
+              <p className="m-0 text-sm text-neutral-500 dark:text-neutral-400">
+                Comparte{" "}
+                <span className="inline-flex items-center gap-1 align-middle text-neutral-800 dark:text-neutral-100">
+                  <ListIcon className="size-4 shrink-0" />
                   {project.name}
-                </span>
+                </span>{" "}
                 con un equipo o trabajador
               </p>
             </div>

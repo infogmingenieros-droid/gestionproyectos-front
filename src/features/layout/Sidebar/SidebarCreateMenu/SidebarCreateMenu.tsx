@@ -63,7 +63,7 @@ export default function SidebarCreateMenu({
                 inputSize="sm"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar acciÃ³n..."
+                placeholder="Buscar acción..."
                 className="w-full pl-8 text-xs"
               />
             </div>

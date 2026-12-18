@@ -3,7 +3,8 @@ import Avatar from "../../../../shared/components/Avatar/Avatar";
 import { projectPath } from "../../../../routes";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectForm from "../../../organization/components/ProjectForm/ProjectForm";
-import ProjectRow, { type ProjectRowState } from "./ProjectRow";
+import ProjectRow from "./ProjectRow/ProjectRow";
+import type { ProjectRowState } from "./ProjectRow/useProjectRow";
 import { useProjectsByArea } from "./useProjectsByArea";
 import NavEmptyState from "../../../../shared/states/NavEmptyState/NavEmptyState";
 
