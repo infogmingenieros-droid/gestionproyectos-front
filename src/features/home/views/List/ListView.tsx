@@ -26,6 +26,7 @@ import TaskTableSkeleton from "./components/TaskTableSkeleton";
 import TaskRow from "./components/TaskTable/TaskRow";
 import TaskTable, { TaskTableHeader } from "./components/TaskTable/TaskTable";
 import type { TaskChanges, TaskRowModel } from "./components/TaskTable/types";
+import { useTaskTableColumns } from "./components/TaskTable/useTaskTableColumns";
 import { useList } from "./hooks/useList";
 import { useMyTasksFilter } from "../../hooks/useMyTasksFilter";
 import { useTaskGrouping } from "../../hooks/useTaskGrouping";
@@ -75,6 +76,7 @@ export default function ListView({
     initialTaskId,
   );
 
+  const { widths, startResize } = useTaskTableColumns();
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [collapsedContext, setCollapsedContext] = useState<Set<string>>(
@@ -295,7 +297,9 @@ export default function ListView({
         className="relative min-h-0 flex-1 overflow-y-auto overflow-x-auto pl-8 pb-6"
       >
         {loading && <TaskTableSkeleton />}
-        {!loading && visibleGroups.length > 0 && <TaskTableHeader />}
+        {!loading && visibleGroups.length > 0 && (
+          <TaskTableHeader widths={widths} onResizeStart={startResize} />
+        )}
         {!loading && visibleGroups.length === 0 && !search.trim() && (
           <div className="flex mt-12">
             <EmptyState
@@ -367,7 +371,7 @@ export default function ListView({
                 </h2>
 
                 <div id={groupId} hidden={!open}>
-                  <TaskTable>{rows(group.roots, group)}</TaskTable>
+                  <TaskTable widths={widths}>{rows(group.roots, group)}</TaskTable>
 
                   {canCreateGroup && draftGroup === group.key ? (
                     <QuickTaskRow

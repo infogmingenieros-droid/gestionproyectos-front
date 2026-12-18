@@ -14,7 +14,7 @@ export default function Panel({ onClose, children }: PanelProps) {
     const element = dialog.current;
     if (!element) return;
     const previous = document.activeElement;
-    element.showModal();
+    element.show();
     return () => {
       element.close();
       if (previous instanceof HTMLElement && previous.isConnected) {
@@ -26,14 +26,7 @@ export default function Panel({ onClose, children }: PanelProps) {
   return (
     <dialog
       ref={dialog}
-      className="m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-transparent"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
+      className="fixed inset-0 z-998 m-0 h-dvh w-full bg-transparent p-0"
     >
       <div
         className="flex h-dvh items-start justify-end"

@@ -14,7 +14,7 @@ export function useDashboard() {
   const [params, setParams] = useSearchParams();
   const { days, filters } = readFilters(params);
   const { projects } = useProjects();
-  const scope = projects.filter((project) => project.state_code !== "CANCELADO");
+  const scope = projects.filter((project) => project.state_code !== "INCONCLUSO");
   const areas = [...new Map(scope.flatMap((p) => p.areas.map((a) => [a.id, a] as const))).values()].sort(
     (a, b) => a.name.localeCompare(b.name, "es"),
   );

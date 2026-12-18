@@ -38,7 +38,7 @@ export default function TaskNameCell({
     if (!isDescriptionOpen || !trigger.current || !panel.current) return;
     const rect = trigger.current.getBoundingClientRect();
     const popup = panel.current;
-    popup.style.left = `${Math.max(8, Math.min(rect.right, window.innerWidth - popup.offsetWidth - 8))}px`;
+    popup.style.left = `${Math.min(rect.right + 8, window.innerWidth - popup.offsetWidth - 8)}px`;
     popup.style.top = `${Math.max(8, Math.min(rect.top - 120, window.innerHeight - popup.offsetHeight - 8))}px`;
   }, [isDescriptionOpen]);
 
@@ -85,7 +85,7 @@ export default function TaskNameCell({
         <div className="flex min-w-0 items-center gap-1">
           <button
             type="button"
-            className="min-w-0 truncate text-left text-sm text-neutral-700 dark:text-neutral-100"
+            className="min-w-0 truncate text-left font-medium text-sm text-neutral-700 dark:text-neutral-100"
             onClick={onOpen}
           >
             {task.name}
@@ -106,7 +106,7 @@ export default function TaskNameCell({
                   <div
                     ref={panel}
                     onMouseLeave={closeOnMouseLeave}
-                    className="fixed z-50 min-h-80 min-w-120 max-h-[calc(100vh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto whitespace-pre-wrap wrap-break-word rounded-lg border border-neutral-200 bg-white p-4 text-sm text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100"
+                    className="fixed z-50 h-80 max-h-96 w-120 overflow-y-auto whitespace-pre-wrap wrap-break-word rounded-lg border border-neutral-200 bg-white p-4 text-sm text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100"
                   >
                     {taskDescription}
                   </div>,
@@ -129,7 +129,7 @@ export default function TaskNameCell({
             </span>
           ))}{" "}
           {task.labels.length > 2 && (
-            <span className="inline-flex shrink-0 items-center rounded-full bg-neutral-100 px-1.5 py-0.5 text-[10px] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
+            <span className="inline-flex shrink-0 items-center rounded-full bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
               +{task.labels.length - 2}
             </span>
           )}

@@ -1,31 +1,40 @@
-import type { ReactNode } from "react";
+import type { ReactNode, PointerEvent as ReactPointerEvent } from "react";
+import { TASK_COLUMNS, type TaskColumnWidths } from "./useTaskTableColumns";
 
-function TaskTableCols() {
+function TaskTableCols({ widths }: { widths: TaskColumnWidths }) {
   return (
     <colgroup>
-      <col style={{ width: "45%" }} />
-      <col style={{ width: "11%" }} />
-      <col style={{ width: "11%" }} />
-      <col style={{ width: "11%" }} />
-      <col style={{ width: "11%" }} />
-      <col style={{ width: "11%" }} />
+      {TASK_COLUMNS.map((column) => (
+        <col key={column.key} style={{ width: `${widths[column.key]}%` }} />
+      ))}
     </colgroup>
   );
 }
 
-export function TaskTableHeader() {
+export function TaskTableHeader({
+  widths,
+  onResizeStart,
+}: {
+  widths: TaskColumnWidths;
+  onResizeStart: (index: number, event: ReactPointerEvent<HTMLElement>) => void;
+}) {
   return (
     <div className="sticky top-0 z-20 bg-white dark:bg-neutral-950">
       <table className="w-full table-fixed border-collapse text-xs text-neutral-700 dark:text-neutral-100">
-        <TaskTableCols />
+        <TaskTableCols widths={widths} />
         <thead className="border-b border-neutral-200 text-left text-neutral-400 dark:border-neutral-800 dark:text-neutral-500">
           <tr>
-            <th className="py-2 px-2 text-left">Nombre</th>
-            <th className="py-2 px-2">Persona asignada</th>
-            <th className="py-2 px-2">Fecha de inicio</th>
-            <th className="py-2 px-2">Fecha límite</th>
-            <th className="py-2 px-2">Prioridad</th>
-            <th className="py-2 px-2">Estado</th>
+            {TASK_COLUMNS.map((column, index) => (
+              <th key={column.key} className="relative py-2 px-2">
+                {column.label}
+                {index < TASK_COLUMNS.length - 1 && (
+                  <div
+                    className="absolute right-0 top-0 h-full w-2 cursor-col-resize border-r border-transparent hover:border-neutral-300 dark:hover:border-neutral-600"
+                    onPointerDown={(event) => onResizeStart(index, event)}
+                  />
+                )}
+              </th>
+            ))}
           </tr>
         </thead>
       </table>
@@ -33,10 +42,16 @@ export function TaskTableHeader() {
   );
 }
 
-export default function TaskTable({ children }: { children: ReactNode }) {
+export default function TaskTable({
+  widths,
+  children,
+}: {
+  widths: TaskColumnWidths;
+  children: ReactNode;
+}) {
   return (
     <table className="w-full table-fixed border-collapse text-xs text-neutral-700 dark:text-neutral-100">
-      <TaskTableCols />
+      <TaskTableCols widths={widths} />
       <tbody>{children}</tbody>
     </table>
   );

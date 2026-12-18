@@ -8,6 +8,7 @@ import { useToast } from "../../../../hooks/useToast";
 import { useProjects } from "../../../home/hooks/useProjects";
 import type { Area } from "../../../../core/interfaces/organization.interface";
 import type {
+  ProjectArea,
   ProjectAreaGroup,
   ProjectSummary,
 } from "../../../../core/interfaces/project.interface";
@@ -90,8 +91,16 @@ export function useProjectsByArea() {
     [projects],
   );
 
+  const availableAreas = useMemo<ProjectArea[]>(() => {
+    const source = showAllAreas ? areas : (user?.areas ?? []);
+    return source
+      .map((area) => ({ id: area.id, name: area.name }))
+      .sort((a, b) => a.name.localeCompare(b.name, "es"));
+  }, [showAllAreas, areas, user?.areas]);
+
   return {
     groups,
+    areas: availableAreas,
     projects: flat,
     grouped: showAllAreas,
     isAdmin,

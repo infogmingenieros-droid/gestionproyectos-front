@@ -1,5 +1,4 @@
 import type {
-  EditTaskPayload,
   Project,
   TaskPatchPayload,
   ProjectCatalogs,

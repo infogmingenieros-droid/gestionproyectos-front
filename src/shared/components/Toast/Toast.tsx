@@ -1,4 +1,4 @@
-﻿import { useEffect, type ComponentType } from "react";
+﻿import { createPortal } from "react-dom";
 import type {
   Toast as ToastData,
   ToastIcon,
@@ -10,6 +10,8 @@ import InfoIcon from "../../icons/feedback/InfoIcon";
 import SuccessIcon from "../../icons/feedback/SuccessIcon";
 import XIcon from "../../icons/actions/XIcon";
 import type { IconProps } from "../../icons/types";
+import type { ComponentType } from "react";
+import { useEffect, useRef } from "react";
 
 const toastIcons: Record<
   ToastIcon,
@@ -58,23 +60,40 @@ function ToastItem({
           <XIcon className="size-4" />
         </button>
       </div>
-      <p className="m-0 mt-1 pl-6 text-sm text-neutral-500 dark:text-neutral-400">
-        {toast.message}
-      </p>
+      {toast.message && (
+        <p className="m-0 mt-1 pl-6 text-sm text-neutral-500 dark:text-neutral-400">
+          {toast.message}
+        </p>
+      )}
     </div>
   );
 }
 
 export function Toast() {
   const { removeToast, toasts } = useToast();
+  const ref = useRef<HTMLDivElement>(null);
 
-  if (toasts.length === 0) return null;
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    if (toasts.length === 0) {
+      element.hidePopover();
+      return;
+    }
+    if (element.matches(":popover-open")) element.hidePopover();
+    element.showPopover();
+  }, [toasts]);
 
-  return (
-    <div className="fixed bottom-6 right-6 z-9999 flex w-80 flex-col gap-2">
+  return createPortal(
+    <div
+      ref={ref}
+      popover="manual"
+      className="fixed inset-auto bottom-6 right-6 m-0 flex w-80 flex-col gap-2 border-0 bg-transparent p-0"
+    >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onClose={removeToast} />
       ))}
-    </div>
+    </div>,
+    document.body,
   );
 }

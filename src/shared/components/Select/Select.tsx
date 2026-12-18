@@ -15,7 +15,7 @@ export default function Select({
   return (
     <div className="relative">
       <select
-        className={`w-full cursor-pointer appearance-none rounded-md border border-neutral-200 bg-white pr-7 text-neutral-700 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 ${CONTROL_SIZES[inputSize]} ${className}`}
+        className={`w-full cursor-pointer appearance-none rounded-md border border-neutral-200 pr-7 text-neutral-700 focus:outline-none focus:ring-1 focus:ring-(--accent-btn-hover) focus:ring-offset-1 focus:ring-offset-(--accent-btn) dark:border-neutral-700 dark:text-neutral-100 ${CONTROL_SIZES[inputSize]} ${className}`}
         {...props}
       >
         {children}

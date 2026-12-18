@@ -33,9 +33,9 @@ export function readFilters(params: URLSearchParams, now = new Date()) {
 }
 
 export const stateNames: Record<string, string> = {
-  BORRADOR: "Borrador",
-  PLANIFICADO: "Planificado",
+  PENDIENTE: "Pendiente",
   EN_CURSO: "En curso",
-  PAUSADO: "Pausado",
-  FINALIZADO: "Finalizado",
+  COMPLETADO: "Completado",
+  INCONCLUSO: "Inconcluso",
+  ARCHIVADO: "Archivado",
 };

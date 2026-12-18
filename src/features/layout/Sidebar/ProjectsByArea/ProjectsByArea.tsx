@@ -3,17 +3,18 @@ import Avatar from "../../../../shared/components/Avatar/Avatar";
 import { projectPath } from "../../../../routes";
 import PlusIcon from "../../../../shared/icons/actions/PlusIcon";
 import ProjectForm from "../../../organization/components/ProjectForm/ProjectForm";
-import ProjectRow from "./ProjectRow/ProjectRow";
-import type { ProjectRowState } from "./ProjectRow/useProjectRow";
+
 import { useProjectsByArea } from "./useProjectsByArea";
 import NavEmptyState from "../../../../shared/states/NavEmptyState/NavEmptyState";
+import type { ProjectRowState } from "./ProjectRow/useProjectRow";
+import ProjectRow from "./ProjectRow/ProjectRow";
 
 interface ProjectsByAreaProps {
   currentPath: string;
 }
 
 export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
-  const { groups, projects, grouped, isAdmin, isLoading, addFavorite } =
+  const { groups, areas, projects, grouped, isAdmin, isLoading, addFavorite } =
     useProjectsByArea();
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [creatingAreaId, setCreatingAreaId] = useState<number | null>(null);
@@ -27,6 +28,7 @@ export default function ProjectsByArea({ currentPath }: ProjectsByAreaProps) {
     renamingId,
     rename: setRenamingId,
     favorite: addFavorite,
+    areas,
   };
 
   if (isLoading) return null;

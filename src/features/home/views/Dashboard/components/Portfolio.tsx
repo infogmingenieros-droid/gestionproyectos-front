@@ -6,8 +6,9 @@ import Panel from "./Panel";
 
 const tones: Record<string, string> = {
   EN_CURSO: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
-  FINALIZADO: "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
-  PAUSADO: "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+  COMPLETADO: "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
+  INCONCLUSO: "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+  PENDIENTE: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
 };
 const neutral = "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
 

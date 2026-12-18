@@ -1,4 +1,4 @@
-﻿import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { errorText } from "../../../core/api/httpClient";
 import type { Area } from "../../../core/interfaces/organization.interface";
 import type {
@@ -8,8 +8,10 @@ import type {
 import { listAreas } from "../../../core/services/organizationService";
 import { updateProject } from "../../../core/services/projectService";
 import { useToast } from "../../../hooks/useToast";
+import { useProject } from "./useProject";
 
-export function usePanel(projectId: number) {
+export function useProjectPanel(projectId: number) {
+  const { project, addParticipants } = useProject(projectId);
   const queryClient = useQueryClient();
   const { addToast } = useToast();
 
@@ -23,15 +25,13 @@ export function usePanel(projectId: number) {
   const save = useMutation({
     mutationFn: (patch: Partial<CreateProjectPayload>) =>
       updateProject(projectId, patch),
-    onSuccess: (updated, patch) => {
+    onSuccess: (updated) => {
       queryClient.setQueryData<Project | null>(
         ["project", projectId],
         (prev) => (prev ? { ...prev, ...updated } : updated),
       );
       void queryClient.invalidateQueries({ queryKey: ["projects"] });
-      if (patch.name !== undefined) {
-        addToast({ icon: "success", title: "Nombre actualizado", message: "El nombre del proyecto se guardó correctamente." });
-      }
+      addToast({ icon: "success", title: "Proyecto actualizado correctamente" });
     },
     onError: (err) => {
       addToast({
@@ -43,6 +43,8 @@ export function usePanel(projectId: number) {
   });
 
   return {
+    project,
+    addParticipants,
     areas,
     saveName: (value: string, current: string) => {
       const name = value.trim();
@@ -80,5 +82,3 @@ export function usePanel(projectId: number) {
     },
   };
 }
-
-

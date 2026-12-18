@@ -1,6 +1,6 @@
 ﻿import EmptyState from "../../shared/states/EmptyState/EmptyState";
+import EmptyProjectIcon from "../../shared/icons/states/EmptyProjectIcon";
 import TeamsIcon from "../../shared/icons/user/TeamsIcon";
-import EmptyFilters from "../../shared/states/EmptyFilters/EmptyFilters";
 import SkeletonCards from "../../shared/states/SkeletonCards/SkeletonCards";
 import Input from "../../shared/components/Input/Input";
 import Select from "../../shared/components/Select/Select";
@@ -91,7 +91,10 @@ export default function TeamsList({
         <SkeletonCards count={12} />
       ) : teams.length === 0 ? (
         hasFilters ? (
-          <EmptyFilters />
+          <EmptyState
+            icon={EmptyProjectIcon}
+            message="No se han encontrado resultados que coincidan."
+          />
         ) : (
           <EmptyState icon={TeamsIcon} message="No hay equipos registrados." />
         )

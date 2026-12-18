@@ -1,11 +1,7 @@
-﻿import { Link } from "react-router";
-import { isProjectNotice } from "../../core/services/projectService";
-import { useProjects } from "../home/hooks/useProjects";
-import Button from "../../shared/components/Button/Button";
+﻿import Button from "../../shared/components/Button/Button";
 import PlusIcon from "../../shared/icons/actions/PlusIcon";
-import EmptyFilters from "../../shared/states/EmptyFilters/EmptyFilters";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
-import ProjectsIcon from "../../shared/icons/ProjectsIcon";
+import EmptyProjectIcon from "../../shared/icons/states/EmptyProjectIcon";
 import SectionHeader from "../layout/SectionHeader/SectionHeader";
 import PublicationDetail from "./components/PublicationDetail";
 import PublicationForm from "./components/PublicationForm";
@@ -27,15 +23,6 @@ export default function PublicationsPage({
     page.filters.search ||
     page.filters.project_id ||
     page.filters.state !== "ABIERTA",
-  );
-  const { projects, isLoading: loadingProjects } = useProjects();
-  const search = (page.filters.search ?? "").toLocaleLowerCase("es");
-  const notices = projects.filter((project) =>
-    isProjectNotice(project) &&
-    (!page.filters.state || page.filters.state === "ABIERTA") &&
-    (!page.filters.project_id || project.id === page.filters.project_id) &&
-    [project.name, project.description, ...project.areas.map((area) => area.name)]
-      .some((value) => value?.toLocaleLowerCase("es").includes(search)),
   );
   const selected = page.selected;
 
@@ -65,43 +52,28 @@ export default function PublicationsPage({
       <PublicationsFilters
         filters={{ ...page.filters, search: page.search }}
         projects={page.catalogs?.projects ?? []}
-        count={page.data.length + notices.length}
+        count={page.data.length}
         onSearch={page.setSearch}
         onChange={page.setFilters}
       />
-      {notices.length > 0 && (
-        <section aria-labelledby="project-notices" className="mb-5">
-          <h2 id="project-notices" className="mb-2 text-sm font-semibold">Avisos de proyectos</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {notices.map((project) => (
-              <li key={project.id} className="min-w-0 rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
-                <p className="text-xs text-neutral-600 dark:text-neutral-400">
-                  {project.areas.map((area) => area.name).join(", ")}
-                </p>
-                <h3 className="mt-1 break-words font-medium">
-                  {canManage ? <Link className="hover:underline" to={`/proyectos/${project.id}`}>{project.name}</Link> : project.name}
-                </h3>
-                {project.description && <p className="mt-1 whitespace-pre-line break-words text-sm">{project.description}</p>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       <section aria-label="Publicaciones" aria-busy={page.loading}>
-        {page.loading || loadingProjects ? (
+        {page.loading ? (
           <PublicationSkeleton />
         ) : page.error && page.data.length === 0 ? (
           <EmptyState
-            icon={ProjectsIcon}
+            icon={EmptyProjectIcon}
             message="No se pudieron cargar las publicaciones."
           />
         ) : page.data.length === 0 ? (
-          notices.length ? null : hasFilters ? (
-            <EmptyFilters />
+          hasFilters ? (
+            <EmptyState
+              icon={EmptyProjectIcon}
+              message="No se han encontrado resultados que coincidan."
+            />
           ) : (
             <EmptyState
-              icon={ProjectsIcon}
-              message="No hay publicaciones abiertas."
+              icon={EmptyProjectIcon}
+              message="No hay publicaciones abiertas"
             />
           )
         ) : (

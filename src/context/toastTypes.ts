@@ -4,7 +4,7 @@ export interface Toast {
   id: string;
   icon: ToastIcon;
   title: string;
-  message: string;
+  message?: string;
 }
 
 export interface ToastContextValue {

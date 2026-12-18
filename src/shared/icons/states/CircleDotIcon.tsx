@@ -16,7 +16,11 @@ function CircleDotIcon({ className }: IconProps) {
     >
       <path stroke="none" d="M0 0h24v24H0z" fill="none" />
       <circle cx="12" cy="12" r="10" />
-      <circle cx="12" cy="12" r="6.5" fill="currentColor" stroke="none" />
+      <path
+        d="M 12 12 L 12 5.5 A 6.5 6.5 0 0 1 17.63 15.25 Z"
+        fill="currentColor"
+        stroke="none"
+      />
     </svg>
   );
 }

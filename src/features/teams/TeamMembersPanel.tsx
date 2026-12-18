@@ -1,7 +1,7 @@
 ﻿import { useState } from "react";
 import EmptyState from "../../shared/states/EmptyState/EmptyState";
+import EmptyProjectIcon from "../../shared/icons/states/EmptyProjectIcon";
 import TeamsIcon from "../../shared/icons/user/TeamsIcon";
-import EmptyFilters from "../../shared/states/EmptyFilters/EmptyFilters";
 import Input from "../../shared/components/Input/Input";
 import Select from "../../shared/components/Select/Select";
 import SearchIcon from "../../shared/icons/actions/SearchIcon";
@@ -66,7 +66,10 @@ export default function TeamMembersPanel({
 
       {visible.length === 0 ? (
         query !== "" || status !== "" ? (
-          <EmptyFilters />
+          <EmptyState
+            icon={EmptyProjectIcon}
+            message="No se han encontrado resultados que coincidan."
+          />
         ) : (
           <EmptyState
             icon={TeamsIcon}

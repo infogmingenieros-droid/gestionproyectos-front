@@ -12,8 +12,7 @@ import StatusIcon from "../../../shared/icons/StatusIcon";
 import TeamsIcon from "../../../shared/icons/user/TeamsIcon";
 import { stateNames } from "../views/Dashboard/utils/format";
 import { formatTaskDate } from "../utils/taskHierarchy";
-import { useProject } from "../hooks/useProject";
-import { usePanel } from "../hooks/usePanel";
+import { useProjectPanel } from "../hooks/useProjectPanel";
 import ShareProjectModal from "./ShareProjectModal/ShareProjectModal";
 
 const ROW = "flex items-center gap-3";
@@ -35,8 +34,7 @@ export default function ProjectPanel({
   projectId: number;
   onClose: () => void;
 }) {
-  const { project, addParticipants } = useProject(projectId);
-  const panel = usePanel(projectId);
+  const { project, addParticipants, ...panel } = useProjectPanel(projectId);
   const [sharing, setSharing] = useState(false);
 
   if (!project) return null;
@@ -141,7 +139,8 @@ export default function ProjectPanel({
                 onClick={openPicker}
                 onChange={(e) => {
                   if (!panel.updateEndDate(e.target.value, project.start_date))
-                    e.currentTarget.value = project.end_date?.slice(0, 10) ?? "";
+                    e.currentTarget.value =
+                      project.end_date?.slice(0, 10) ?? "";
                 }}
               />
             </div>

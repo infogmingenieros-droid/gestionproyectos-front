@@ -71,7 +71,7 @@ export default function PublicationsFilters({
           </option>
         ))}
       </Select>
-      <span className="ml-auto text-xs text-neutral-500 dark:text-neutral-400">
+      <span className="ml-auto text-sm text-neutral-500 dark:text-neutral-400">
         {count} {count === 1 ? "publicación" : "publicaciones"}
       </span>
     </header>
