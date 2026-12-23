@@ -22,8 +22,8 @@ export default function DashboardPage() {
   const model = useDashboard();
   const { data, isPending, isError, refetch } = model.query;
   return (
-    <div className="@container h-full min-w-0 overflow-y-auto">
-      <div className="px-4 pt-4">
+    <div className="@container h-full min-w-0 overflow-y-auto bg-neutral-50/70 dark:bg-neutral-950/30">
+      <div className="bg-white px-3 pt-3 dark:bg-neutral-900">
         <SectionHeader
           title={
             <h1 className="text-lg font-semibold tracking-tight dark:text-neutral-100">Dashboard general</h1>
@@ -37,13 +37,12 @@ export default function DashboardPage() {
           }
         />
       </div>
-      <div className="grid min-w-0 gap-4 px-1 pb-4">
+      <div className="mx-auto grid w-full max-w-[120rem] min-w-0 gap-3 px-3 pt-1 pb-5 @3xl:gap-4 @3xl:px-5">
         <DashboardFilters model={model} />
         {isPending ? (
           <DashboardSkeleton />
         ) : isError && !data ? (
           <div className="flex flex-wrap items-center gap-3 py-4 text-sm">
-            Estadísticas no disponibles.
             <Button variant="secondary" onClick={() => void refetch()}>
               Reintentar
             </Button>
@@ -52,7 +51,7 @@ export default function DashboardPage() {
           data && (
             <>
               <DashboardKpis kpis={data.kpis} />
-              <div className="grid min-w-0 items-start gap-3 @3xl:grid-cols-12 @3xl:gap-4">
+              <div className="grid min-w-0 gap-3 @min-[54rem]:grid-cols-12 @min-[54rem]:gap-4">
                 <Timeline timeline={data.timeline} deadlines={data.deadlines} />
                 <StateDistribution states={data.states} />
                 <Portfolio projects={data.projects} />

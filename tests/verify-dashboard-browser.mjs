@@ -46,7 +46,7 @@ try {
       const main = page.locator("main");
       await main
         .locator("canvas")
-        .or(main.getByText("Sin altas ni cierres registrados en el periodo."))
+        .or(main.getByText("Sin actividad en el periodo."))
         .first()
         .waitFor();
       await page.evaluate(
@@ -74,7 +74,7 @@ try {
     }
   }
   await page.setViewportSize({ width: 1440, height: 960 });
-  const filter = page.getByLabel("Periodo de actividad");
+  const filter = page.getByLabel("Actividad y plazos");
   const updated = page.waitForResponse((r) => r.url().includes("/dashboard/statistics/") && r.ok());
   await filter.selectOption("7");
   const result = await (await updated).json();
@@ -83,8 +83,10 @@ try {
     result.kpis.active_projects.toString(),
     await page.locator("dl > div").first().locator("dd").first().innerText(),
   );
+  await page.getByRole("button", { name: "Por área" }).click();
+  await page.getByText("Pendientes por área del proyecto").waitFor();
   await page.getByRole("button", { name: "Por responsable" }).click();
-  await page.getByText("Tareas pendientes por persona asignada").waitFor();
+  await page.getByText("Pendientes por persona asignada").waitFor();
   const project = page.getByLabel("Proyecto", { exact: true });
   const id = await project.locator("option").nth(1).getAttribute("value");
   await project.selectOption(id);
@@ -100,7 +102,7 @@ try {
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: "Atención operativa" }) });
   await attention.locator("summary").filter({ hasText: "Sin responsable" }).click();
-  const task = attention.getByRole("link").first();
+  const task = attention.locator("details").filter({ hasText: "Sin responsable" }).getByRole("link").first();
   await task.click();
   await page.getByRole("dialog", { name: "Detalle de tarea" }).waitFor();
   await page.goBack();

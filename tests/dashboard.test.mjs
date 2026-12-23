@@ -11,7 +11,13 @@ test("dashboard filters use inclusive dates in Lima and preserve missing evidenc
   }).outputText);
   await module.link(() => assert.fail("Format helpers must be pure"));
   await module.evaluate();
-  const { readFilters, percent, dateLabel } = module.namespace;
+  const { readFilters, percent, dateLabel, stateShares } = module.namespace;
+  const states = stateShares([{ name: "EN_CURSO", count: 2 }, { name: "En curso", count: 1 }, { name: "QA BIM", count: 1 }]);
+  assert.equal(states.rows[1].name, "QA BIM");
+  assert.equal(stateShares([{ name: "En_Revision", count: 1 }]).rows[0].name, "En revisión");
+  assert.equal(states.total, 4);
+  assert.deepEqual(states.rows[0], { name: "En curso", count: 3, share: 75 });
+  assert.deepEqual(stateShares([]), { total: 0, rows: [] });
   const now = new Date("2026-01-01T03:30:00Z");
   const actual = readFilters(new URLSearchParams("dias=7&area_id=2&project_id=-1&responsible_id=invalid"), now);
   assert.deepEqual(actual, { days: 7, filters: { area_id: 2, start: "2025-12-25", end: "2025-12-31" } });

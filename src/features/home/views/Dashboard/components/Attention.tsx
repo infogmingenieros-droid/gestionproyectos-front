@@ -17,29 +17,30 @@ export default function Attention({
   return (
     <Panel
       title="Atención operativa"
-      className="@3xl:col-span-12 @min-[90rem]:col-span-8"
+      className="@min-[54rem]:col-span-12 @min-[90rem]:col-span-4"
     >
-      <div className="grid items-start gap-2 @lg:grid-cols-2 @5xl:grid-cols-4">
+      <div className="grid items-start gap-2 @lg/panel:grid-cols-2 @5xl/panel:grid-cols-4">
         {queues.map(([key, label]) => {
           const queue = attention[key];
           return (
             <details
               key={key}
+              open={key === "upcoming" && queue.total > 0}
               className="min-w-0 rounded-lg bg-neutral-50 dark:bg-neutral-800/60"
             >
-              <summary className="cursor-pointer px-3 py-2 text-sm hover:underline">
+              <summary className="cursor-pointer px-3 py-3 text-sm hover:underline">
                 {label}
-                <span className="ml-2 rounded bg-white px-1.5 text-xs font-semibold tabular-nums dark:bg-neutral-700">
+                <span className="float-right ml-2 rounded bg-neutral-200/70 px-2 text-sm font-semibold tabular-nums dark:bg-neutral-700">
                   {count.format(queue.total)}
                 </span>
               </summary>
               {queue.total ? (
-                <ul className="space-y-1 px-3 pb-3">
+                <ul className="max-h-32 space-y-1 overflow-auto px-3 pb-3">
                   {queue.items.map((task) => (
                     <li key={task.id}>
                       <Link
-                        to={projectPath(task.project_id) + "?tarea=" + task.id}
-                        className="block break-words py-1 text-sm hover:underline"
+                        to={projectPath(task.project_id) + "?vista=lista&tarea=" + task.id}
+                        className="block wrap-anywhere py-1 text-sm hover:underline"
                       >
                         {task.name}
                         {task.due_date && (

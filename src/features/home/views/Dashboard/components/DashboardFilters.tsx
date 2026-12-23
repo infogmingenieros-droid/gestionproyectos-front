@@ -21,7 +21,8 @@ function Filter({
     <div className="flex min-w-0 flex-col gap-1 text-xs font-medium text-neutral-600 dark:text-neutral-400">
       <label htmlFor={id}>{label}</label>
       <select
-        className="w-full min-w-0 rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-sm text-neutral-800 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+        className="w-full min-w-0 rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-sm text-neutral-800 focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+        title={options.find((opt) => opt.id === value)?.name}
         id={id}
         value={value ?? ""}
         onChange={(e) => change(e.target.value)}
@@ -47,20 +48,20 @@ export default function DashboardFilters({
 }) {
   const { filters, days, change, areas, projects, workers } = model;
   return (
-    <div className="grid grid-cols-2 gap-2 @xl:grid-cols-4 @3xl:max-w-4xl">
+    <div className="grid min-w-0 grid-cols-2 gap-2 @2xl:grid-cols-[1fr_1.1fr_1.55fr_1.35fr] @3xl:gap-3">
       <Filter
-        label="Periodo de actividad"
+        label="Actividad y plazos"
         value={days}
         options={[7, 30, 90, 365].map((id) => ({
           id,
-          name: `Últimos ${id} días`,
+          name: `${id} días`,
         }))}
         change={(v) => change("dias", v)}
       />
       <Filter
         label="Área"
         value={filters.area_id}
-        all="Todas las áreas"
+        all="Todas"
         options={areas}
         change={(v) => change("area_id", v)}
       />

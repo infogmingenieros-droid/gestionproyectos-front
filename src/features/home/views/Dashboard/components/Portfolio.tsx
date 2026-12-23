@@ -16,7 +16,7 @@ export default function Portfolio({ projects }: Pick<DashboardStatistics, "proje
   return (
     <Panel
       title="Seguimiento de proyectos"
-      className="@3xl:col-span-7 @min-[90rem]:col-span-4"
+      className="@min-[54rem]:col-span-7 @min-[90rem]:col-span-8"
       action={
         <span className="text-xs text-neutral-600 dark:text-neutral-400">
           {count.format(projects.length)} en cartera
@@ -24,26 +24,28 @@ export default function Portfolio({ projects }: Pick<DashboardStatistics, "proje
       }
     >
       {projects.length ? (
-        <div className="max-h-72 overflow-auto">
+        <div className="max-h-80 overflow-auto">
           <table className="w-full table-fixed text-left text-sm">
             <thead className="sticky top-0 bg-white text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
               <tr>
                 <th className="pb-2">Proyecto</th>
-                <th className="w-24 pb-2 @md:w-28">Situación</th>
-                <th className="w-16 pb-2 text-right @md:w-24">Avance</th>
+                <th className="hidden w-20 pb-2 @xl/panel:table-cell">Tareas</th>
+                <th className="w-24 pb-2 @md/panel:w-28">Situación</th>
+                <th className="w-16 pb-2 text-right @md/panel:w-32 @2xl/panel:w-48">Avance</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
               {projects.map((p) => (
                 <tr key={p.id}>
-                  <td className="break-words py-2 pr-3">
+                  <td className="wrap-anywhere py-2.5 pr-3">
                     <Link to={projectPath(p.id) + "?vista=overview"} className="font-medium hover:underline">
                       {p.name}
                     </Link>
-                    <span className="block text-xs text-neutral-600 dark:text-neutral-400">
+                    <span className="block text-xs @xl/panel:hidden text-neutral-600 dark:text-neutral-400">
                       {count.format(p.task_count)} {p.task_count === 1 ? "tarea" : "tareas"}
                     </span>
                   </td>
+                  <td className="hidden tabular-nums @xl/panel:table-cell">{count.format(p.task_count)}</td>
                   <td>
                     <span
                       className={`inline-block rounded px-2 py-0.5 text-xs ${tones[p.state_code] ?? neutral}`}
@@ -52,15 +54,17 @@ export default function Portfolio({ projects }: Pick<DashboardStatistics, "proje
                     </span>
                   </td>
                   <td className="text-right text-xs tabular-nums">
-                    {percent(p.progress_percent)}
-                    {p.progress_percent !== null && (
-                      <div className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
-                        <div
-                          className="h-full rounded-full bg-(--accent-btn)"
-                          style={{ width: p.progress_percent + "%" }}
-                        />
-                      </div>
-                    )}
+                    <div className="@2xl/panel:flex @2xl/panel:flex-row-reverse @2xl/panel:items-center @2xl/panel:gap-3">
+                      <span className="shrink-0 @2xl/panel:w-14">{percent(p.progress_percent)}</span>
+                      {p.progress_percent !== null && (
+                        <div className="mt-1.5 h-1.5 flex-1 @2xl/panel:mt-0 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+                          <div
+                            className="h-full rounded-full bg-teal-600 dark:bg-teal-400"
+                            style={{ width: p.progress_percent + "%" }}
+                          />
+                        </div>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
