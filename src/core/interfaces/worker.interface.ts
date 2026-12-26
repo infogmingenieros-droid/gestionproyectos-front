@@ -4,28 +4,29 @@ export interface WorkerSpecialty {
   level: number;
 }
 
+export interface WorkerArea {
+  id: number;
+  name: string;
+}
+
 export interface Worker {
   id: number;
-  area: number | null;
-  code: string;
   first_names: string;
   last_names: string;
   email: string;
   weekly_hours: string;
   active: boolean;
-  all_areas: boolean;
   specialties: WorkerSpecialty[];
+  areas: WorkerArea[];
 }
 
 export interface WorkerUpdateData {
-  code?: string;
   first_names?: string;
   last_names?: string;
   email?: string;
-  area?: number | null;
-  all_areas?: boolean;
   weekly_hours?: string;
   active?: boolean;
+  area_ids?: number[];
 }
 
 export interface WorkerFilters {

@@ -8,8 +8,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const addToast = useCallback((toast: Omit<Toast, "id">) => {
-    const newToast: Toast = { ...toast, id: crypto.randomUUID() };
-    setToasts((current) => [...current, newToast]);
+    setToasts((current) => {
+      const exists = current.some(
+        (t) =>
+          t.icon === toast.icon &&
+          t.title === toast.title &&
+          t.message === toast.message,
+      );
+      if (exists) return current;
+      return [...current, { ...toast, id: crypto.randomUUID() }];
+    });
   }, []);
 
   const removeToast = useCallback((id: string) => {

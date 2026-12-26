@@ -19,37 +19,35 @@ function todayLocal(): string {
 }
 
 function TeamMembersModal({ team, onClose, onChanged }: TeamMembersModalProps) {
-  const [code, setCode] = useState("");
+  const [query, setQuery] = useState("");
   const [joinedDate, setJoinedDate] = useState(todayLocal);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = code.trim();
+    const trimmed = query.trim();
     if (!trimmed || !joinedDate) return;
     setBusy(true);
     try {
       const matches = await listWorkers({ search: trimmed });
+      const normalized = trimmed.toLowerCase();
       const worker =
-        matches.find(
-          (candidate) => candidate.code.toLowerCase() === trimmed.toLowerCase(),
-        ) ?? (matches.length === 1 ? matches[0] : undefined);
+        matches.find((candidate) => candidate.email.toLowerCase() === normalized) ??
+        (matches.length === 1 ? matches[0] : undefined);
       if (!worker) {
-        setError("No existe un trabajador con ese código.");
+        setError("No se encontró un trabajador único con ese correo o nombre.");
         return;
       }
       await addTeamMember(team.id, {
         worker_id: worker.id,
         joined_date: joinedDate,
       });
-      setCode("");
+      setQuery("");
       setError("");
       onChanged();
     } catch (failure) {
-      setError(
-        failure instanceof Error ? failure.message : "No se pudo agregar.",
-      );
+      setError(failure instanceof Error ? failure.message : "No se pudo agregar.");
     } finally {
       setBusy(false);
     }
@@ -73,17 +71,17 @@ function TeamMembersModal({ team, onClose, onChanged }: TeamMembersModalProps) {
       )}
       <div className="col-span-2 grid gap-1.5">
         <label className="text-xs text-neutral-800 dark:text-neutral-100">
-          Código de trabajador
+          Correo o nombre del trabajador
         </label>
         <Input
-          id="member-code"
-          name="code"
+          id="member-query"
+          name="member_query"
           type="text"
           required
-          value={code}
-          maxLength={50}
-          placeholder="Ej. T-001"
-          onChange={(e) => setCode(e.target.value)}
+          value={query}
+          maxLength={100}
+          placeholder="correo@ejemplo.com"
+          onChange={(e) => setQuery(e.target.value)}
         />
       </div>
       <div className="col-span-2 grid gap-1.5">
