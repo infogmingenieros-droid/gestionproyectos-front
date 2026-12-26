@@ -8,12 +8,14 @@ function Filter({
   value,
   all,
   options,
+  disabled,
   change,
 }: {
   label: string;
   value?: number;
   all?: string;
   options: Options;
+  disabled?: boolean;
   change: (value: string) => void;
 }) {
   const id = useId();
@@ -22,13 +24,14 @@ function Filter({
       <label htmlFor={id}>{label}</label>
       <select
         className="w-full min-w-0 rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-sm text-neutral-800 focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+        disabled={disabled}
         id={id}
         value={value ?? ""}
         onChange={(e) => change(e.target.value)}
       >
         {all && <option value="">{all}</option>}
         {value && !options.some((opt) => opt.id === value) && (
-          <option value={value}>Selección {value}</option>
+          <option value={value}>Sin coincidencia · {value}</option>
         )}
         {options.map((opt) => (
           <option key={opt.id} value={opt.id}>
@@ -75,6 +78,7 @@ export default function DashboardFilters({
         label="Responsable"
         value={filters.responsible_id}
         all="Todos"
+        disabled={model.query.isPlaceholderData || model.query.isPending}
         options={workers}
         change={(v) => change("responsible_id", v)}
       />

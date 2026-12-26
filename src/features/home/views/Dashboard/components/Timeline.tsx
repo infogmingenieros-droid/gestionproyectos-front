@@ -1,3 +1,4 @@
+import { memo } from "react";
 import DailyFigures from "./DailyFigures";
 import DeadlineSummary from "./DeadlineSummary";
 import { CategoryScale, Chart, Filler, LinearScale, LineElement, PointElement, Tooltip } from "chart.js";
@@ -29,11 +30,12 @@ function activitySeries(timeline: DashboardStatistics["timeline"], isDark: boole
   ];
 }
 
-export default function Timeline({
+function Timeline({
   timeline,
   deadlines,
 }: Pick<DashboardStatistics, "timeline" | "deadlines">) {
   const { isDark } = useChartTheme();
+  const options = buildLineOptions(isDark, 7);
   const series = activitySeries(timeline, isDark);
   const first = timeline.at(0),
     last = timeline.at(-1);
@@ -74,7 +76,10 @@ export default function Timeline({
                 labels: timeline.map((d) => dateLabel(d.date)),
                 datasets: series.map((s) => ({ ...s, borderWidth: 2, pointRadius: timeline.length <= 7 ? 3 : 0, pointHoverRadius: 4 })),
               }}
-              options={{ ...buildLineOptions(isDark, 7), animation: false }}
+              options={{ ...options, animation: false, plugins: { ...options.plugins, tooltip: {
+                ...options.plugins?.tooltip,
+                callbacks: { title: ([point]) => timeline[point.dataIndex].date.split("-").reverse().join("/") },
+              } } }}
             />
           </div>
           <DailyFigures timeline={timeline} />
@@ -88,3 +93,5 @@ export default function Timeline({
     </Panel>
   );
 }
+
+export default memo(Timeline);
