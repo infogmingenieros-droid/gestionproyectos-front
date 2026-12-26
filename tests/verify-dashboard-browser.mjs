@@ -102,10 +102,9 @@ try {
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: "Atención operativa" }) });
   await attention.locator("summary").filter({ hasText: "Sin responsable" }).click();
-  const task = attention.locator("details").filter({ hasText: "Sin responsable" }).getByRole("link").first();
+  const task = attention.locator("details").filter({ hasText: "Sin responsable" }).getByRole("button").first();
   await task.click();
-  await page.getByRole("dialog", { name: "Detalle de tarea" }).waitFor();
-  await page.goBack();
+  await page.getByRole("button", { name: "Cerrar modal" }).click();
   await heading.waitFor();
   for (const [label, param] of [
     ["Área", "area_id"],

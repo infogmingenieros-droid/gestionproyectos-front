@@ -22,22 +22,20 @@ export default function DashboardPage() {
   const model = useDashboard();
   const { data, isPending, isError, refetch } = model.query;
   return (
-    <div className="@container h-full min-w-0 overflow-y-auto bg-neutral-50/70 dark:bg-neutral-950/30">
-      <div className="bg-white px-3 pt-3 dark:bg-neutral-900">
-        <SectionHeader
-          title={
-            <h1 className="text-lg font-semibold tracking-tight dark:text-neutral-100">Dashboard general</h1>
-          }
-          action={
-            data && (
-              <span className="text-right text-xs text-neutral-600 dark:text-neutral-400">
-                Al {timestamp.format(new Date(data.as_of))} · Lima
-              </span>
-            )
-          }
-        />
-      </div>
-      <div className="mx-auto grid w-full max-w-[120rem] min-w-0 gap-3 px-3 pt-1 pb-5 @3xl:gap-4 @3xl:px-5">
+    <div className="@container flex h-full min-w-0 flex-col overflow-hidden bg-neutral-50/70 dark:bg-neutral-950/30">
+      <SectionHeader
+        title={
+          <h1 className="text-lg font-semibold tracking-tight dark:text-neutral-100">Dashboard general</h1>
+        }
+        action={
+          data && (
+            <span className="text-right text-xs text-neutral-600 dark:text-neutral-400">
+              Al {timestamp.format(new Date(data.as_of))} · Lima
+            </span>
+          )
+        }
+      />
+      <div className="mx-auto grid min-h-0 flex-1 content-start overflow-y-auto w-full max-w-[120rem] min-w-0 gap-3 px-3 pt-3 pb-5 @3xl:gap-4 @3xl:px-5">
         <DashboardFilters model={model} />
         {isPending ? (
           <DashboardSkeleton />

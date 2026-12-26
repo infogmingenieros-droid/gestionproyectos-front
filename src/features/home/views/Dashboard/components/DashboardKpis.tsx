@@ -51,7 +51,7 @@ export default function DashboardKpis({ kpis }: { kpis: DashboardStatistics["kpi
               </span>
               {label}
             </dt>
-            <dd title={detail} className="mt-1 text-2xl font-semibold tracking-tight tabular-nums @3xl:text-3xl">{value}</dd>
+            <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums @3xl:text-3xl">{value}{detail && <span className="sr-only"> {detail}</span>}</dd>
           </div>
         );
       })}
