@@ -25,7 +25,7 @@ import AccountsPage from "./features/organization/pages/AccountsPage";
 import RecoveryRequestsPage from "./features/organization/pages/RecoveryRequestsPage";
 import DashboardPage from "./features/home/views/Dashboard/DashboardPage";
 
-export const dashboardPath = "/organizacion/dashboard";
+export const homeDashboardPath = "/dashboard";
 
 export interface NavChildRoute {
   title: string;
@@ -40,6 +40,7 @@ export interface SubRoute {
   Component: ComponentType<{ canManage?: boolean }>;
   badge?: string;
   hidden?: boolean;
+  requiresAdmin?: boolean;
   children?: NavChildRoute[];
 }
 
@@ -57,6 +58,14 @@ export const appModules: NavModule[] = [
     Icon: HomeIcon,
     path: "/",
     subRoutes: [
+      {
+        title: "Dashboard general",
+        path: homeDashboardPath,
+        Icon: ActivityIcon,
+        Component: DashboardPage,
+        requiresAdmin: true,
+        hidden: true,
+      },
       {
         title: "Ver publicaciones",
         path: "/publicaciones",
@@ -169,7 +178,7 @@ export const appModules: NavModule[] = [
       },
       {
         title: "Dashboard general",
-        path: dashboardPath,
+        path: "/organizacion/dashboard",
         Icon: ActivityIcon,
         Component: DashboardPage,
       },
@@ -187,7 +196,7 @@ export const appModules: NavModule[] = [
 export const allRoutes = appModules.flatMap((module) =>
   module.subRoutes.map((sub) => ({
     ...sub,
-    requiresAdmin: Boolean(module.requiresAdmin),
+    requiresAdmin: Boolean(module.requiresAdmin || sub.requiresAdmin),
   })),
 );
 

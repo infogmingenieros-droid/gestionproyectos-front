@@ -5,6 +5,7 @@ import TaskProperty from "./task-fields/TaskProperty";
 import { ganttControl } from "./GanttControl";
 import ChevronIcon from "../../../../shared/icons/nav/ChevronIcon";
 
+const periodWidth = "w-24";
 const choices: { id: GanttScale; label: string }[] = [
   { id: "day", label: "Día" },
   { id: "week", label: "Semana" },
@@ -25,7 +26,7 @@ function PeriodChoices({
     <div
       role="menu"
       aria-label="Periodos de Gantt"
-      className="grid gap-1"
+      className={`grid gap-1 ${periodWidth}`}
       onKeyDown={(event) => {
         if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
           return;
@@ -83,7 +84,7 @@ export default function TaskGanttPeriod({ controls }: { controls: Controls }) {
       compact
       cell
       appearance="toolbar"
-      triggerClassName={ganttControl + " inline-flex items-center gap-1.5"}
+      triggerClassName={`${ganttControl} ${periodWidth} inline-flex items-center justify-between gap-1`}
       content={
         <>
           <span>{selected.label}</span>

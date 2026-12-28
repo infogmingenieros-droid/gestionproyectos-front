@@ -12,15 +12,6 @@ export default function AppRoutes({ canManage }: { canManage: boolean }) {
           <Navigate to={{ pathname: "/mis-tareas", search, hash }} replace />
         }
       />
-      <Route
-        path="/dashboard"
-        element={
-          <Navigate
-            to={{ pathname: "/organizacion/dashboard", search, hash }}
-            replace
-          />
-        }
-      />
       {allRoutes.map((route) => (
         <Route
           key={route.path}
