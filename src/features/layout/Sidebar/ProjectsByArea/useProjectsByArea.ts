@@ -25,7 +25,7 @@ export function useProjectsByArea() {
         : allProjects.filter((project) => project.sidebar_assigned),
     [allProjects, isAdmin],
   );
-  const showAllAreas = isAdmin || Boolean(user?.all_areas);
+  const showAllAreas = isAdmin;
 
   const { data: areas = [], isLoading: areasLoading } = useQuery<Area[]>({
     queryKey: ["areas"],

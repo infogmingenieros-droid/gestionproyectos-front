@@ -2,19 +2,13 @@ import Skeleton from "../../../shared/components/Skeleton/Skeleton";
 import Panel from "../../../shared/components/Panel/Panel";
 import Avatar from "../../../shared/components/Avatar/Avatar";
 import AtIcon from "../../../shared/icons/AtIcon";
-import HashIcon from "../../../shared/icons/HashIcon";
-import BuildingIcon from "../../../shared/icons/BuildingIcon";
+import StackIcon from "../../../shared/icons/StackIcon";
 import { useWorkerDetail } from "../useWorkerDetail";
 
-export default function WorkerPanel({
-  workerId,
-  onClose,
-}: {
-  workerId: number;
-  onClose: () => void;
-}) {
-  const { worker, areaName, isLoading } = useWorkerDetail(workerId);
+export default function WorkerPanel({ workerId, onClose }: { workerId: number; onClose: () => void }) {
+  const { worker, isLoading } = useWorkerDetail(workerId);
   const name = worker ? `${worker.first_names} ${worker.last_names}` : "";
+  const areasLabel = worker?.areas?.length ? worker.areas.map((area) => area.name).join(", ") : "Sin áreas";
 
   return (
     <Panel onClose={onClose}>
@@ -27,9 +21,7 @@ export default function WorkerPanel({
               <Skeleton className="h-14 w-full rounded-lg" />
             </>
           ) : (
-            <p className="m-0 text-xs text-neutral-500 dark:text-neutral-400">
-              No se pudo cargar el trabajador.
-            </p>
+            <p className="m-0 text-xs text-neutral-500 dark:text-neutral-400">No se pudo cargar el trabajador.</p>
           )}
         </div>
       ) : (
@@ -37,12 +29,8 @@ export default function WorkerPanel({
           <div className="flex items-center gap-3">
             <Avatar name={name} size="lg" />
             <div className="min-w-0">
-              <p className="m-0 truncate text-lg font-medium text-neutral-800 dark:text-neutral-100">
-                {name}
-              </p>
-              <p className="m-0 mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-                Trabajador #{worker.id}
-              </p>
+              <p className="m-0 truncate text-lg font-medium text-neutral-800 dark:text-neutral-100">{name}</p>
+              <p className="m-0 mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Trabajador #{worker.id}</p>
             </div>
           </div>
 
@@ -52,35 +40,18 @@ export default function WorkerPanel({
                 <AtIcon className="size-4 shrink-0" fill={false} />
                 Correo
               </span>
-              <span className="truncate px-2 text-xs text-neutral-700 dark:text-neutral-200">
-                {worker.email}
-              </span>
+              <span className="truncate px-2 text-xs text-neutral-700 dark:text-neutral-200">{worker.email}</span>
             </div>
             <div className="grid grid-cols-[120px_1fr] items-center gap-3 py-2.5">
               <span className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-                <HashIcon className="size-4 shrink-0" fill={false} />
-                Código
+                <StackIcon className="size-4 shrink-0" fill={false} />
+                Áreas
               </span>
-              <span className="px-2 text-xs text-neutral-700 dark:text-neutral-200">
-                {worker.code}
-              </span>
+              <span className="px-2 text-xs text-neutral-700 dark:text-neutral-200">{areasLabel}</span>
             </div>
             <div className="grid grid-cols-[120px_1fr] items-center gap-3 py-2.5">
-              <span className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-                <BuildingIcon className="size-4 shrink-0" fill={false} />
-                Área
-              </span>
-              <span className="px-2 text-xs text-neutral-700 dark:text-neutral-200">
-                {areaName}
-              </span>
-            </div>
-            <div className="grid grid-cols-[120px_1fr] items-center gap-3 py-2.5">
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                Estado
-              </span>
-              <span
-                className={`px-2 text-xs ${worker.active ? "text-emerald-600 dark:text-emerald-400" : "text-neutral-500 dark:text-neutral-400"}`}
-              >
+              <span className="text-xs text-neutral-500 dark:text-neutral-400">Estado</span>
+              <span className={`px-2 text-xs ${worker.active ? "text-emerald-600 dark:text-emerald-400" : "text-neutral-500 dark:text-neutral-400"}`}>
                 {worker.active ? "Activo" : "Inactivo"}
               </span>
             </div>

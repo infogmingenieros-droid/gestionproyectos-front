@@ -244,7 +244,7 @@ export default function MyTasksPanels() {
         onOpen={onOpen}
       />
       <TaskTable
-        title="Asignados para m?"
+        title="Asignados para mí"
         to="/mis-tareas/asignados-para-mi"
         tasks={assigned.tasks}
         loading={assigned.loading}

@@ -106,24 +106,19 @@ export function usePeople() {
     },
   });
 
-  const areaNameById = useMemo(
-    () => new Map(areas.map((area) => [area.id, area.name])),
-    [areas],
-  );
-
   const visibleWorkers = useMemo(() => {
     const query = workerFilters.search.trim().toLocaleLowerCase("es");
     return workers
       .filter((worker) => {
-        const area =
-          worker.area != null ? (areaNameById.get(worker.area) ?? "") : "";
+        const workerAreas = worker.areas ?? [];
+        const areaNames = workerAreas.map((area) => area.name).join(" ");
         return (
           (workerFilters.area === "" ||
-            worker.area === Number(workerFilters.area)) &&
+            workerAreas.some((area) => area.id === Number(workerFilters.area))) &&
           (workerFilters.status === "" ||
             worker.active === (workerFilters.status === "true")) &&
           (query === "" ||
-            `${worker.first_names} ${worker.last_names} ${worker.code} ${worker.email} ${area}`
+            `${worker.first_names} ${worker.last_names} ${worker.email} ${areaNames}`
               .toLocaleLowerCase("es")
               .includes(query))
         );
@@ -135,7 +130,7 @@ export function usePeople() {
             "es",
           ) * (workerFilters.sort === "desc" ? -1 : 1),
       );
-  }, [workers, workerFilters, areaNameById]);
+  }, [workers, workerFilters]);
 
   const visibleTeams = useMemo(() => {
     const query = teamFilters.search.trim().toLocaleLowerCase("es");

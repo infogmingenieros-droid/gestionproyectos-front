@@ -127,7 +127,6 @@ export function sessionKey(user: SessionUser): string {
   return JSON.stringify([
     user.id,
     user.role,
-    user.all_areas,
     user.areas.map((area) => area.id).sort((a, b) => a - b),
     user.permissions,
   ]);

@@ -134,13 +134,13 @@ export default function AccountsPage() {
       icon: StackIcon,
       headerClassName: "w-44",
       cellClassName: "w-44",
-      render: (account) => (
+            render: (account) => (
         <span className="flex items-center min-w-0 line-clamp-1">
-          {account.all_areas
-            ? "Todas las áreas activas"
-            : account.areas
-                .map((area: { id: number; name: string }) => area.name)
-                .join(", ") || "Sin áreas activas"}
+          {account.areas?.length
+            ? account.areas.map((area: { id: number; name: string }) => area.name).join(", ")
+            : account.role === "ADMINISTRADOR"
+              ? "Acceso global"
+              : "Sin áreas"}
         </span>
       ),
     },

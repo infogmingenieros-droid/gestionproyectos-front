@@ -27,7 +27,7 @@ const queryClient = new QueryClient({
       staleTime: 1000 * 60 * 5,
       gcTime: 1000 * 60 * 30,
       refetchOnWindowFocus: false,
-      retry: 1,
+      retry: false,
     },
   },
 });
@@ -90,33 +90,11 @@ function AppContent() {
     <>
       <Toast />
       <Routes>
-        <Route
-          path="/login"
-          element={
-            user ? (
-              <Navigate to="/" replace />
-            ) : (
-              <LoginPage />
-            )
-          }
-        />
+        <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
         <Route path="/activar" element={<PasswordPage mode="activate" />} />
         <Route path="/restablecer" element={<PasswordPage mode="reset" />} />
         <Route path="/recuperar" element={<RecoveryPage />} />
-        <Route
-          path="/"
-          element={user ? appShell : <LoginPage />}
-        />
-        <Route
-          path="/*"
-          element={
-            user || isLoading ? (
-              appShell
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
+        <Route path="/*" element={user || isLoading ? appShell : <Navigate to="/login" replace />} />
       </Routes>
     </>
   );

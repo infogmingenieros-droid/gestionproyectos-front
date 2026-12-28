@@ -14,7 +14,6 @@ export interface SessionUser {
   name: string;
   role: string;
   areas: SessionArea[];
-  all_areas: boolean;
   permissions: SessionPermissions;
 }
 
@@ -26,8 +25,6 @@ export interface SessionProfile {
   email: string;
   role: string;
   weekly_hours: string;
-  area_id: number | null;
-  all_areas: boolean;
   areas: SessionArea[];
   permissions: SessionPermissions;
 }
@@ -49,7 +46,6 @@ export interface Account {
   role: string;
   active: boolean;
   account_status: AccountStatus;
-  all_areas: boolean;
   areas: SessionArea[];
   delivery_status: string | null;
   is_blocked: boolean;
@@ -70,13 +66,14 @@ export interface RecoveryRequest {
 
 export interface DetailResult {
   detail: string;
+  account_id?: number;
+  delivery_status?: string;
 }
 
 export interface ActivationDetails {
   first_names: string;
   last_names: string;
   email: string;
-  all_areas: boolean;
   areas: SessionArea[];
   role: string;
 }
@@ -91,7 +88,6 @@ export interface InvitationPayload {
   last_names: string;
   email: string;
   role: string;
-  all_areas: boolean;
   area_ids: number[];
 }
 

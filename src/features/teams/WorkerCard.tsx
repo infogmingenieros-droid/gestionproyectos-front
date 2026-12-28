@@ -1,7 +1,7 @@
 import EditIcon from "../../shared/icons/actions/EditIcon";
 import EyeIcon from "../../shared/icons/actions/EyeIcon";
 import AtIcon from "../../shared/icons/AtIcon";
-import HashIcon from "../../shared/icons/HashIcon";
+import StackIcon from "../../shared/icons/StackIcon";
 import { avatarFor } from "../../shared/components/Avatar/avatarUtils";
 import { initialColor } from "../../utils/initialColor";
 import type { Worker } from "../../core/interfaces/worker.interface";
@@ -13,20 +13,17 @@ interface WorkerCardProps {
   onEdit: (worker: Worker) => void;
 }
 
-export default function WorkerCard({
-  worker,
-  canManage,
-  onEdit,
-}: WorkerCardProps) {
+export default function WorkerCard({ worker, canManage, onEdit }: WorkerCardProps) {
   const { open } = useDetailPanel();
   const name = `${worker.first_names} ${worker.last_names}`;
+  const areasLabel = worker.areas?.length
+    ? worker.areas.map((area) => area.name).join(", ")
+    : "Sin áreas";
 
   return (
     <article className="group flex flex-col rounded-2xl border border-neutral-200 dark:border-neutral-800">
       <div className="p-2 pb-0">
-        <div
-          className={`relative flex aspect-square w-full items-center justify-center rounded-xl ${initialColor(name)} text-neutral-100`}
-        >
+        <div className={`relative flex aspect-square w-full items-center justify-center rounded-xl ${initialColor(name)} text-neutral-100`}>
           <span className="text-5xl font-medium">{avatarFor(name)}</span>
           <div className="absolute right-2 top-2 flex items-center gap-1 rounded-lg bg-white p-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-neutral-900">
             <button
@@ -55,9 +52,7 @@ export default function WorkerCard({
           <p className="m-0 max-w-50 truncate text-xs">{name}</p>
           <span
             title={worker.active ? "Activo" : "Inactivo"}
-            className={`size-2 shrink-0 rounded-full ${
-              worker.active ? "bg-emerald-500" : "bg-neutral-400"
-            }`}
+            className={`size-2 shrink-0 rounded-full ${worker.active ? "bg-emerald-500" : "bg-neutral-400"}`}
           />
         </div>
 
@@ -68,8 +63,8 @@ export default function WorkerCard({
           </div>
 
           <div className="flex items-center gap-2">
-            <HashIcon className="size-4 shrink-0" fill={false} />
-            <span className="truncate">{worker.code}</span>
+            <StackIcon className="size-4 shrink-0" fill={false} />
+            <span className="truncate" title={areasLabel}>{areasLabel}</span>
           </div>
         </div>
       </div>

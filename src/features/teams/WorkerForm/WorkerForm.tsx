@@ -1,12 +1,9 @@
 import { useWorkerForm } from "./useWorkerForm";
-import type {
-  Worker,
-  WorkerUpdateData,
-} from "../../../core/interfaces/worker.interface";
+import type { Worker, WorkerUpdateData } from "../../../core/interfaces/worker.interface";
 import type { Area } from "../../../core/interfaces/organization.interface";
 import Form from "../../../shared/components/Form/Form";
 import Input from "../../../shared/components/Input/Input";
-import Select from "../../../shared/components/Select/Select";
+import Button from "../../../shared/components/Button/Button";
 import { GMAIL_PATTERN, GMAIL_TITLE } from "../../../utils/gmail";
 
 interface WorkerFormProps {
@@ -17,14 +14,9 @@ interface WorkerFormProps {
   onSubmit: (data: WorkerUpdateData) => void;
 }
 
-function WorkerForm({
-  worker,
-  areas,
-  submitting,
-  onClose,
-  onSubmit,
-}: WorkerFormProps) {
-  const { formData, updateField, toUpdateData } = useWorkerForm(worker);
+function WorkerForm({ worker, areas, submitting, onClose, onSubmit }: WorkerFormProps) {
+  const { formData, updateField, toggleArea, setAllAreas, toUpdateData } = useWorkerForm(worker);
+  const allSelected = areas.length > 0 && formData.areaIds.length === areas.length;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,9 +32,7 @@ function WorkerForm({
       onSubmit={handleSubmit}
     >
       <div className="col-span-1 grid gap-1.5">
-        <label className="text-xs text-neutral-800 dark:text-neutral-100">
-          Nombres
-        </label>
+        <label className="text-xs text-neutral-800 dark:text-neutral-100">Nombres</label>
         <Input
           id="first_names"
           name="first_names"
@@ -54,9 +44,7 @@ function WorkerForm({
       </div>
 
       <div className="col-span-1 grid gap-1.5">
-        <label className="text-xs text-neutral-800 dark:text-neutral-100">
-          Apellidos
-        </label>
+        <label className="text-xs text-neutral-800 dark:text-neutral-100">Apellidos</label>
         <Input
           id="last_names"
           name="last_names"
@@ -68,9 +56,7 @@ function WorkerForm({
       </div>
 
       <div className="col-span-2 grid gap-1.5">
-        <label className="text-xs text-neutral-800 dark:text-neutral-100">
-          Correo electrónico
-        </label>
+        <label className="text-xs text-neutral-800 dark:text-neutral-100">Correo electrónico</label>
         <Input
           id="email"
           name="email"
@@ -84,9 +70,7 @@ function WorkerForm({
       </div>
 
       <div className="col-span-1 grid gap-1.5">
-        <label className="text-xs text-neutral-800 dark:text-neutral-100">
-          Horas por semana
-        </label>
+        <label className="text-xs text-neutral-800 dark:text-neutral-100">Horas por semana</label>
         <Input
           id="weekly_hours"
           name="weekly_hours"
@@ -100,23 +84,52 @@ function WorkerForm({
         />
       </div>
 
-      <div className="col-span-1 grid gap-1.5">
-        <label className="text-xs text-neutral-800 dark:text-neutral-100">
-          Área de adscripción
-        </label>
-        <Select
-          id="area"
-          name="area"
-          value={formData.areaSelection}
-          onChange={(e) => updateField("areaSelection", e.target.value)}
-        >
-          <option value="all">Todas las áreas</option>
-          {areas.map((area) => (
-            <option key={area.id} value={area.id}>
-              {area.name}
-            </option>
-          ))}
-        </Select>
+      <div className="col-span-2 grid gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <label className="text-xs text-neutral-800 dark:text-neutral-100">Áreas</label>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              className="px-2 py-1 text-xs"
+              onClick={() => setAllAreas(areas.map((area) => area.id))}
+              disabled={allSelected}
+            >
+              Todas
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              className="px-2 py-1 text-xs"
+              onClick={() => setAllAreas([])}
+              disabled={formData.areaIds.length === 0}
+            >
+              Ninguna
+            </Button>
+          </div>
+        </div>
+        <div className="grid gap-2 rounded-xl border border-neutral-200 p-3 dark:border-neutral-800 max-h-44 overflow-y-auto">
+          {areas.map((area) => {
+            const checked = formData.areaIds.includes(area.id);
+            return (
+              <label key={area.id} className="flex items-center gap-2 text-xs text-neutral-700 dark:text-neutral-200">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggleArea(area.id)}
+                  className="size-4 rounded border-neutral-300"
+                />
+                <span>{area.name}</span>
+              </label>
+            );
+          })}
+          {areas.length === 0 && (
+            <p className="m-0 text-xs text-neutral-500 dark:text-neutral-400">No hay Áreas disponibles.</p>
+          )}
+        </div>
+        <p className="m-0 text-xs text-neutral-500 dark:text-neutral-400">
+          Selecciona todas las Áreas si el trabajador debe pertenecer a todas. Si se crea un Área nueva después, deberás agregarla manualmente.
+        </p>
       </div>
     </Form>
   );
