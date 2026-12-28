@@ -6,6 +6,7 @@ import type {
   TaskAction,
   TaskFormPayload,
   TaskStatePayload,
+  TaskPatchPayload,
 } from "../../core/interfaces/task.interface";
 
 export type {
@@ -60,6 +61,11 @@ export type {
   TaskRelation,
   RelationKind,
 } from "../../core/interfaces/task.interface";
+
+export interface TaskChanges {
+  onPatch: (task: Task, data: TaskPatchPayload) => Promise<void>;
+  onState: (task: Task, data: TaskStatePayload) => Promise<void>;
+}
 
 export interface TaskDialogController {
   project: Project;

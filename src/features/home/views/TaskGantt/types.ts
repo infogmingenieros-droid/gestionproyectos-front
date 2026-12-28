@@ -5,6 +5,7 @@ import type {
   Project,
   ProjectCatalogs,
   TaskActionKind,
+  TaskChanges,
   ProjectTaskState,
 } from "../../types";
 
@@ -13,7 +14,7 @@ export interface GanttDateAnchor {
   field: "start" | "end";
 }
 
-export interface TaskGanttProps {
+export interface TaskGanttProps extends TaskChanges {
   project: Project;
   catalogs: ProjectCatalogs;
   onCreated: (task: Task) => void;

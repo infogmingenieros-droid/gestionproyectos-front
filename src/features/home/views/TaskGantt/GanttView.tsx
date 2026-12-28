@@ -37,6 +37,8 @@ export default function GanttView({
             </button>
           )
         }
+        onPatch={view.patchTask}
+        onState={view.changeState}
         onCreated={view.acceptTask}
         onMoved={view.replaceTasks}
         onMoveTask={view.moveTask}

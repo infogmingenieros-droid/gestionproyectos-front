@@ -76,7 +76,7 @@ export function useTaskMutations({
       setError("");
       try {
         const updated = await apiChangeTaskState(projectId, task.id, payload);
-        onTaskSaved(updated);
+        onTaskSaved(sync.confirm(updated));
         addToast({
           icon: "success",
           title: "Estado actualizado",
@@ -96,7 +96,7 @@ export function useTaskMutations({
         setBusy(false);
       }
     },
-    [projectId, onTaskSaved, addToast],
+    [projectId, onTaskSaved, addToast, sync],
   );
 
   const patchTask = useCallback(
@@ -119,7 +119,7 @@ export function useTaskMutations({
           );
         }
         const updated = await apiUpdateTask(projectId, task.id, payload);
-        onTaskSaved(updated);
+        onTaskSaved(sync.confirm(updated));
         return updated;
       } catch (err: unknown) {
         const failure = err as { status?: number; code?: string; payload?: { code?: string } };
@@ -146,7 +146,7 @@ export function useTaskMutations({
                 task.id,
                 retryPayload,
               );
-              onTaskSaved(updated);
+              onTaskSaved(sync.confirm(updated));
               return updated;
             }
           } catch {
@@ -165,7 +165,7 @@ export function useTaskMutations({
         setBusy(false);
       }
     },
-    [projectId, onTaskSaved, addToast],
+    [projectId, onTaskSaved, addToast, sync],
   );
 
   const changeDependency = useCallback(
