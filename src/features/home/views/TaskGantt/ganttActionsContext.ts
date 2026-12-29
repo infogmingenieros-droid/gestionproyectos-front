@@ -1,6 +1,6 @@
 import { createContext } from "react";
 import type { Task, ProjectCatalogs } from "../../types";
-import type { GanttDateAnchor } from "./types";
+import type { CellAnchor } from "./ganttCellEdit";
 import type { ganttDependencyCounts } from "./ganttQuery";
 
 interface GanttActions {
@@ -9,8 +9,12 @@ interface GanttActions {
     priorities: ProjectCatalogs["priorities"];
     dependencies: ReturnType<typeof ganttDependencyCounts>;
     today: string;
+    locked: boolean;
+    busy: boolean;
+    linkBusy: boolean;
+    canManage: boolean;
+    edit: (anchor: CellAnchor) => void;
     canEditDates: (task: Task) => boolean;
-    editDates: (task: Task, anchor: GanttDateAnchor) => void;
   };
   openTask: (id: number) => void;
   toggleBranch: (id: number, expanded: boolean) => void;

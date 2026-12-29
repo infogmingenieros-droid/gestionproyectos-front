@@ -290,6 +290,8 @@ test("graph eligibility excludes self, existing edges, ancestors and tasks outsi
   const task = (id, dependencies = []) => ({ id, dependencies, permissions: { dependencies: true }, state_code: "COMPLETADA", parent_id: 99 });
   const tasks = [task(1, [3]), task(2, [1]), task(3, [4]), task(4), task(5), { ...task(6), permissions: { dependencies: false } }];
   assert.deepEqual([...ganttConnectionTargets(tasks, 1)], [5]);
+  assert.deepEqual([...ganttConnectionTargets(tasks, 1, true)], [4, 5]);
+  assert.deepEqual([...ganttConnectionTargets(tasks, 3, true)], [5]);
   const foreign = { task: task(777), geometry: { connectable: true, y: 40, left: 100, right: 180 } };
   const hit = { closest: selector => selector === "[data-gantt-calendar-task]" ? { dataset: { ganttCalendarTask: "777" } } : null };
   assert.equal(ganttConnectionTarget(hit, [foreign], 1, 120, 40, "start", { tasks, allowed: ganttConnectionTargets(tasks, 1) }), null);

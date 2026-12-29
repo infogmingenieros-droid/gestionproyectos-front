@@ -28,29 +28,18 @@ export function useGanttLinks(props: TaskGanttProps, source?: Task) {
     async (id: number) => {
       const projectId = current.current.project.id;
       setUnconfirmed(id);
-      const affected = [
-        ...new Set(
-          [id, source?.id].filter(
-            (taskId): taskId is number => taskId !== undefined,
-          ),
-        ),
-      ];
-      const details = await sync.read(() =>
-        Promise.all(
-          affected.map((taskId) => getTaskDetail({ projectId, taskId })),
-        ),
-      );
+      // Both dependency lists belong to the successor in the task snapshot.
+      const detail = await sync.read(() => getTaskDetail({ projectId, taskId: id }));
       if (
         !alive.current ||
         !sync.isCurrent() ||
         current.current.project.id !== projectId
       )
         return;
-      for (const task of sync.confirmMany(details.map((detail) => detail.task)))
-        current.current.onCreated(task);
+      current.current.onCreated(sync.confirm(detail.task));
       setUnconfirmed(null);
     },
-    [sync, source?.id],
+    [sync],
   );
   const mutation = useRelationMutation(
     { projectId: props.project.id, taskId: source?.id ?? 0 },

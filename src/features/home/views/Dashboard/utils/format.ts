@@ -39,3 +39,46 @@ export const stateNames: Record<string, string> = {
   INCONCLUSO: "Inconcluso",
   ARCHIVADO: "Archivado",
 };
+
+const taskLabels = new Map([
+  ["PENDIENTE", "Pendiente"],
+  ["EN_CURSO", "En curso"],
+  ["EN_REVISION", "En revisión"],
+  ["COMPLETADA", "Completada"],
+  ["BLOQUEADA", "Bloqueada"],
+  ["CANCELADA", "Cancelada"],
+  ["CERRADO", "Cerrado"],
+]);
+
+export function stateLabel(value: string) {
+  const label = value.trim();
+  return taskLabels.get(label.toLocaleUpperCase("es").replaceAll(" ", "_")) ?? label;
+}
+
+export function stateShares(states: { name: string; count: number }[]) {
+  const groups = new Map<string, number>();
+  for (const state of states) {
+    const name = stateLabel(state.name);
+    groups.set(name, (groups.get(name) ?? 0) + state.count);
+  }
+  const total = states.reduce((sum, state) => sum + state.count, 0);
+  const rows = Array.from(groups, ([name, amount]) => ({
+    name,
+    count: amount,
+    share: total ? 100 * amount / total : 0,
+  })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "es"));
+  return { rows, total };
+}
+
+export function changeFilters(previous: URLSearchParams, key: string, value: string) {
+  const next = new URLSearchParams(previous);
+  if (key === "reset") {
+    for (const field of ["dias", "project_id", "area_id", "responsible_id"]) next.delete(field);
+    return next;
+  }
+  if (value) next.set(key, value);
+  else next.delete(key);
+  if (key === "area_id") next.delete("project_id");
+  if (key === "area_id" || key === "project_id") next.delete("responsible_id");
+  return next;
+}

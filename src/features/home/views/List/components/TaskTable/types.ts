@@ -1,15 +1,11 @@
 import type {
   Project,
-  TaskPatchPayload,
+  TaskChanges,
   ProjectCatalogs,
   Task,
-  TaskStatePayload,
 } from "../../../../types";
 
-export interface TaskChanges {
-  onPatch: (task: Task, data: TaskPatchPayload) => Promise<void>;
-  onState: (task: Task, data: TaskStatePayload) => Promise<void>;
-}
+export type { TaskChanges } from "../../../../types";
 
 export interface TaskFieldView extends TaskChanges {
   task: Task;

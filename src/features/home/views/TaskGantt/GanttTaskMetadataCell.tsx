@@ -1,4 +1,7 @@
+import { canEditCell } from "./ganttCellEdit";
+import { ganttColumnChoices } from "./ganttColumns";
 import { useContext } from "react";
+import type { Task } from "../../types";
 import type { CSSProperties } from "react";
 import type { IColumnConfig } from "@svar-ui/react-gantt";
 import type { GanttColumnId } from "./ganttColumns";
@@ -22,20 +25,48 @@ const dash = <span className="text-neutral-500 dark:text-neutral-400">—</span>
 export function taskMetadataCell(
   column: GanttColumnId,
 ): NonNullable<IColumnConfig["cell"]> {
+  const title = ganttColumnChoices.find((item) => item.id === column)!.label;
   return function MetadataCell({ row }: CellProps) {
     const actions = useContext(TaskActions);
     const gantt = row as unknown as GanttRow;
-    const task = actions.metadata?.tasks.get(gantt.id);
-    if (!task) return null;
+    const metadata = actions.metadata;
+    const task = metadata?.tasks.get(gantt.id);
+    if (!task || !metadata) return null;
+    const editable = !metadata.locked && canEditCell(column, task, metadata);
+    const content = renderValue(task, gantt, metadata, editable);
+    if (!editable || column === "gmCreator") return content;
+    return (
+      <button
+        type="button"
+        aria-label={title + " · " + task.name}
+        disabled={metadata.busy}
+        aria-haspopup="dialog"
+        className="flex w-full min-w-0 items-center rounded-lg border border-transparent px-1 py-1 text-left hover:border-neutral-300 focus-visible:outline-2 focus-visible:-outline-offset-2 dark:hover:border-neutral-600"
+        onClick={(event) => {
+          event.stopPropagation();
+          metadata.edit({ taskId: task.id, column, node: event.currentTarget, label: title });
+        }}
+      >
+        {content}
+      </button>
+    );
+  };
+
+  function renderValue(
+    task: Task,
+    gantt: GanttRow,
+    metadata: NonNullable<React.ContextType<typeof TaskActions>["metadata"]>,
+    editable: boolean,
+  ) {
     if (column === "gmPriority") {
       const priorityMeta = getPriority(task.priority);
-      const name = actions.metadata?.priorities.find(
+      const name = metadata.priorities.find(
         ({ code }) => code === task.priority,
       )?.name;
       return (
         <Tooltip label={name ?? priorityMeta.label}>
           {(id) => (
-            <span tabIndex={0} aria-describedby={id} className="rounded-sm">
+            <span tabIndex={editable ? undefined : 0} aria-describedby={id} className="rounded-sm">
               <FlagIcon
                 fill={task.priority !== null}
                 className={`size-4 ${priorityMeta.textClass}`}
@@ -46,7 +77,7 @@ export function taskMetadataCell(
       );
     }
     if (column === "gmDependencies") {
-      const counts = actions.metadata?.dependencies.get(task.id);
+      const counts = metadata.dependencies.get(task.id);
       if (!counts) return dash;
       const label = [
         counts.outgoing && `Bloquea: ${counts.outgoing}`,
@@ -58,7 +89,7 @@ export function taskMetadataCell(
         <Tooltip label={label}>
           {(id) => (
             <span
-              tabIndex={0}
+              tabIndex={editable ? undefined : 0}
               aria-describedby={id}
               className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-neutral-200 px-1 py-0.5  dark:border-neutral-700"
             >
@@ -87,7 +118,7 @@ export function taskMetadataCell(
         >
           {(id) => (
             <span
-              tabIndex={0}
+              tabIndex={editable ? undefined : 0}
               aria-describedby={id}
               className="inline-flex items-center gap-0.5 rounded-sm"
             >
@@ -142,28 +173,10 @@ export function taskMetadataCell(
     }
     const due = column === "gmDueDate";
     const value = due ? gantt.gmDueDate : gantt.gmStartDate;
-    if (!value)
-      return actions.metadata?.canEditDates(task) ? (
-        <button
-          type="button"
-          aria-label={`Definir ${due ? "fecha límite" : "fecha de inicio"} de ${task.name}`}
-          className="rounded-lg p-1 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
-          onClick={(event) => {
-            event.stopPropagation();
-            actions.metadata?.editDates(task, {
-              node: event.currentTarget,
-              field: due ? "end" : "start",
-            });
-          }}
-        >
-          <CalendarIcon className="size-4" />
-        </button>
-      ) : (
-        dash
-      );
+    if (!value) return editable ? <CalendarIcon className="size-4" /> : dash;
     const late =
       due &&
-      taskDueGroup({ ...task, due_date: value }, actions.metadata?.today ?? "")
+      taskDueGroup({ ...task, due_date: value }, metadata.today ?? "")
         .key === "overdue";
     return (
       <time
@@ -174,5 +187,5 @@ export function taskMetadataCell(
         {late && <span className="sr-only"> · Con atraso</span>}
       </time>
     );
-  };
+  }
 }

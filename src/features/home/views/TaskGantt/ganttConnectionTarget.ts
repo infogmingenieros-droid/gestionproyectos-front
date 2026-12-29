@@ -103,28 +103,41 @@ export function compatibleGanttTarget(
 export function ganttConnectionTargets(
   tasks: Task[],
   sourceId: number,
+  incoming = false,
 ): Set<number> {
   const byId = new Map(tasks.map((task) => [task.id, task]));
   const source = byId.get(sourceId);
   if (!source?.permissions.dependencies) return new Set();
-  const blocked = new Set([sourceId]);
-  const pending = [sourceId];
-  while (pending.length) {
-    const row = byId.get(pending.pop()!);
-    for (const predecessor of row?.dependencies ?? []) {
-      if (!blocked.has(predecessor)) {
-        blocked.add(predecessor);
-        pending.push(predecessor);
+  const successors = new Map<number, number[]>();
+  if (incoming) {
+    for (const task of tasks) {
+      for (const id of task.dependencies) {
+        const list = successors.get(id) ?? [];
+        list.push(task.id);
+        successors.set(id, list);
       }
     }
   }
+  const blocked = new Set([sourceId]);
+  const pending = [sourceId];
+  while (pending.length) {
+    const id = pending.pop()!;
+    const adjacent = incoming ? successors.get(id) : byId.get(id)?.dependencies;
+    for (const neighbor of adjacent ?? []) {
+      if (!blocked.has(neighbor)) {
+        blocked.add(neighbor);
+        pending.push(neighbor);
+      }
+    }
+  }
+  if (incoming) for (const id of source.dependencies) blocked.add(id);
   return new Set(
     tasks
       .filter(
         (task) =>
           task.permissions.dependencies &&
           !blocked.has(task.id) &&
-          !task.dependencies.includes(sourceId),
+          (incoming || !task.dependencies.includes(sourceId)),
       )
       .map((task) => task.id),
   );

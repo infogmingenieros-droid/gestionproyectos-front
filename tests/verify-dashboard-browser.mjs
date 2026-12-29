@@ -13,7 +13,6 @@ try {
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   const heading = page.getByRole("heading", { name: "Actividad de tareas" });
-  const toggle = page.getByRole("button", { name: "Alternar navegación" });
   await page.goto(origin.href + "dashboard");
   await page.getByLabel("Correo electrónico").fill(fixture.admin.email);
   await page.getByLabel("Contraseña", { exact: true }).fill(fixture.admin.password);
@@ -39,14 +38,11 @@ try {
     );
     await page.reload();
     await heading.waitFor();
-    const nav = page.getByRole("link", { name: "Dashboard general" });
-    if (width < 768 && (await nav.isVisible())) await toggle.click();
-    for (let layout = 0; layout < (width >= 768 ? 2 : 1); layout++) {
-      if (layout) await toggle.click();
+    {
       const main = page.locator("main");
       await main
         .locator("canvas")
-        .or(main.getByText("Sin altas ni cierres registrados en el periodo."))
+        .or(main.getByText("Sin actividad en el periodo."))
         .first()
         .waitFor();
       await page.evaluate(
@@ -65,7 +61,7 @@ try {
       });
       assert.ok(metrics.available > 200 && metrics.content <= metrics.available + 1, JSON.stringify(metrics));
       assert.equal(metrics.headings.length, 6);
-      if (!layout && process.env.GM_BROWSER_REPORT_DIR) {
+      if (process.env.GM_BROWSER_REPORT_DIR) {
         await page.screenshot({
           path: join(process.env.GM_BROWSER_REPORT_DIR, `dashboard-${width}-${theme}.png`),
         });
@@ -74,7 +70,12 @@ try {
     }
   }
   await page.setViewportSize({ width: 1440, height: 960 });
-  const filter = page.getByLabel("Periodo de actividad");
+  for (const label of ["Proyectos activos", "Avance global", "Tareas pendientes", "Tareas vencidas", "Tareas bloqueadas"]) {
+    await page.getByRole("button", { name: label, exact: true }).press("Enter");
+    await page.getByRole("dialog", { name: label }).waitFor();
+    await page.keyboard.press("Escape");
+  }
+  const filter = page.getByLabel("Actividad y plazos");
   const updated = page.waitForResponse((r) => r.url().includes("/dashboard/statistics/") && r.ok());
   await filter.selectOption("7");
   const result = await (await updated).json();
@@ -83,8 +84,10 @@ try {
     result.kpis.active_projects.toString(),
     await page.locator("dl > div").first().locator("dd").first().innerText(),
   );
+  await page.getByRole("button", { name: "Por área" }).click();
+  await page.getByText("Pendientes por área del proyecto").waitFor();
   await page.getByRole("button", { name: "Por responsable" }).click();
-  await page.getByText("Tareas pendientes por persona asignada").waitFor();
+  await page.getByText("Pendientes por persona asignada").waitFor();
   const project = page.getByLabel("Proyecto", { exact: true });
   const id = await project.locator("option").nth(1).getAttribute("value");
   await project.selectOption(id);
@@ -92,6 +95,8 @@ try {
   await page.reload();
   await heading.waitFor();
   assert.equal(await project.inputValue(), id);
+  await page.getByRole("button", { name: "Restablecer filtros" }).click();
+  assert.equal(await project.inputValue(), "");
   await page.goto(origin.href + "dashboard?project_id=999999999");
   await page.getByText("Sin proyectos para estos filtros.").waitFor();
   await page.goto(origin.href + "dashboard");
@@ -100,10 +105,9 @@ try {
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: "Atención operativa" }) });
   await attention.locator("summary").filter({ hasText: "Sin responsable" }).click();
-  const task = attention.getByRole("link").first();
+  const task = attention.locator("details").filter({ hasText: "Sin responsable" }).getByRole("button").first();
   await task.click();
-  await page.getByRole("dialog", { name: "Detalle de tarea" }).waitFor();
-  await page.goBack();
+  await page.getByRole("button", { name: "Cerrar modal" }).click();
   await heading.waitFor();
   for (const [label, param] of [
     ["Área", "area_id"],
@@ -130,7 +134,6 @@ try {
   await workerPage.goto(origin.href + "dashboard");
   await workerPage.getByRole("heading", { name: "Página no encontrada" }).waitFor();
   assert.ok((await workerPage.locator("main").boundingBox()).width > 300);
-  await workerPage.getByRole("button", { name: "Alternar navegación" }).click();
   assert.equal(await workerPage.getByRole("link", { name: "Dashboard general" }).count(), 0);
   await workerPage.close();
   const statsRoute = "**/api/projects/dashboard/statistics/**";

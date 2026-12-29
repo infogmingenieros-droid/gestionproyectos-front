@@ -1,3 +1,4 @@
+import { NavLink } from "react-router";
 import TaskForm from "../../../../home/shared/TaskForm/TaskForm";
 import NavLinks from "../NavLinks/NavLinks";
 import NavGroup from "../NavGroup/NavGroup";
@@ -6,7 +7,8 @@ import FavoritesNav from "../../../../home/quick/FavoritesNav";
 import { useHomeNav } from "./useHomeNav";
 import { useProject } from "../../../../home/hooks/useProject";
 import { useProjectCatalogs } from "../../../../home/hooks/useProjectCatalogs";
-import type { SubRoute } from "../../../../../routes";
+import { homeDashboardPath, type SubRoute } from "../../../../../routes";
+import ActivityIcon from "../../../../../shared/icons/ActivityIcon";
 import EditIcon from "../../../../../shared/icons/actions/EditIcon";
 import PlusIcon from "../../../../../shared/icons/actions/PlusIcon";
 import FormArea from "../../../../organization/components/FormArea/FormArea";
@@ -30,6 +32,17 @@ export default function HomeNav({ items, pathname }: HomeNavProps) {
   return (
     <>
       <div className="mb-1 flex flex-col gap-1">
+        {canManage && user?.role === "ADMINISTRADOR" && (
+          <NavLink
+            to={homeDashboardPath}
+            className="badge focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:badge-selected"
+          >
+            <span aria-hidden="true">
+              <ActivityIcon className="size-4 shrink-0" />
+            </span>
+            <span className="min-w-0 flex-1 truncate">Dashboard general</span>
+          </NavLink>
+        )}
         <button
           type="button"
           disabled={!activeProject?.permissions.create_tasks}

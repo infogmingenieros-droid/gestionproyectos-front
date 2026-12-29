@@ -28,24 +28,23 @@ function Content({ projectId, taskId, onClose }: Props) {
   const queryClient = useQueryClient();
   const [target, setTarget] = useState<TaskIdentity>({ projectId, taskId });
   const detail = useTaskDetail(target, () => {
+    void queryClient.invalidateQueries({ queryKey: ["dashboardStatistics"] });
     void queryClient.invalidateQueries({ queryKey: ["my-tasks"] });
     void queryClient.invalidateQueries({ queryKey: ["my-work"] });
     void queryClient.invalidateQueries({ queryKey: ["my-work-summary"] });
     void queryClient.invalidateQueries({ queryKey: ["tasks", projectId] });
   });
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
 
   useEffect(() => {
     function archived(event: Event) {
       const removed = (event as CustomEvent<TaskIdentity>).detail;
       if (removed.projectId === target.projectId && removed.taskId === target.taskId) {
-        closeRef.current();
+        onClose();
       }
     }
     window.addEventListener("gm:task-archived", archived);
     return () => window.removeEventListener("gm:task-archived", archived);
-  }, [target]);
+  }, [target, onClose]);
 
   const model = useMemo(
     () =>

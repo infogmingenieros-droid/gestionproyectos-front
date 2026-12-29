@@ -331,6 +331,38 @@ test("a confirmed move uses one shared intention, exact decimal revision, and no
   assert.equal(env.sync.current(base).parent_id, null);
 });
 
+test("metadata cells enforce field permissions and leave creator read-only", async () => {
+  const env = await setup();
+  const { canEditCell } = await env.namespace("TaskGantt/ganttCellEdit.ts");
+  const base = task(7, { permissions: { state: true, assign: true, dependencies: true, edit: true } });
+  const context = { canManage: true, linkBusy: false, canEditDates: () => true };
+  for (const field of ["gmPriority", "gmResponsible", "gmDependencies", "gmStateName", "gmStartDate", "gmDueDate"]) {
+    assert.equal(canEditCell(field, base, context), true);
+    const denied = task(7, { permissions: { state: false, assign: false, dependencies: false, edit: false } });
+    assert.equal(canEditCell(field, denied, { ...context, canEditDates: () => false }), false);
+  }
+  assert.equal(canEditCell("gmCreator", base, context), false);
+  assert.equal(canEditCell("gmResponsible", base, { ...context, canManage: false }), false);
+  assert.equal(canEditCell("gmDependencies", base, { ...context, linkBusy: true }), false);
+});
+
+test("date cells skip unchanged values, clear a deadline once and preserve confirmed state", async () => {
+  const env = await setup();
+  const { dateChange } = await env.namespace("TaskGantt/ganttCellEdit.ts");
+  const base = task();
+  env.sync.observe(base);
+  const saved = env.sync.confirm({ ...base, estado_id: 23, priority: 2 });
+  assert.equal(env.operations.commit(saved, dateChange(false, saved.start_date)), false);
+  assert.equal(env.operations.commit(saved, dateChange(true, saved.due_date)), false);
+  assert.equal(env.operations.commit(saved, dateChange(true, "")), true);
+  await flush();
+  assert.equal(env.calls.length, 1);
+  assert.equal(env.calls[0].payload.due_date, null);
+  assert.equal("start_date" in env.calls[0].payload, false);
+  assert.equal(env.calls[0].payload.expected_calendar_revision, base.calendar_revision);
+  assert.equal(env.sync.current(base).estado_id, 23);
+});
+
 test("an ambiguous retry preserves UUID payload and revision even after consulting a newer confirmation", async () => {
   let sends = 0;
   const env = await setup({

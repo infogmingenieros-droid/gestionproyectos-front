@@ -12,17 +12,33 @@ interface WorkCount {
   count: number;
 }
 
+export type Inspect = (selection: DashboardSelection) => void;
+
+export type DashboardSelection =
+  | { kind: "active" | "progress" | "pending" | "blocked" | "overdue"; label: string }
+  | { kind: "area"; label: string; area_id: number }
+  | { kind: "person"; label: string; person_id: number }
+  | { kind: "state"; label: string; codes: string[] };
+
+export interface DashboardTask {
+  id: number;
+  project_id: number;
+  name: string;
+  due_date: string | null;
+}
+
+export interface DashboardTaskPage {
+  items: DashboardTask[];
+  has_next: boolean;
+}
+
 interface DashboardQueue {
   total: number;
-  items: {
-    id: number;
-    project_id: number;
-    name: string;
-    due_date: string | null;
-  }[];
+  items: DashboardTask[];
 }
 
 export interface DashboardStatistics {
+  responsibles: { id: number; name: string }[];
   as_of: string;
   start: string;
   end: string;

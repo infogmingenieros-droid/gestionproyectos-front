@@ -16,6 +16,7 @@ export default function GanttDependencyCreate({
     source: number;
     target: number;
     type: DependencyType;
+    previous?: DependencyType | null;
   };
   onBusyChange: (busy: boolean) => void;
   onClose: () => void;
@@ -45,11 +46,21 @@ export default function GanttDependencyCreate({
       !target.permissions.dependencies
     )
       return;
-    void mutation
-      .link("blocks", target.id, "", operation.type)
-      .then((saved) => {
-        if (saved) close.current();
-      });
+    const save = operation.previous === undefined
+      ? mutation.link("blocks", target.id, "", operation.type)
+      : mutation.convert({
+          id: source.id + ":" + target.id,
+          kind: "blocks",
+          name: "",
+          target_id: target.id,
+          target_name: target.name,
+          predecessor_id: source.id,
+          successor_id: target.id,
+          dependency_type: operation.previous,
+        }, operation.type);
+    void save.then((saved) => {
+      if (saved) close.current();
+    });
   }, [mutation, operation, source, target]);
   const unresolved = mutation.uncertain || mutation.unconfirmed !== null;
   useEffect(() => {

@@ -11,7 +11,7 @@ import type { Task } from "../../types";
 
 export type GanttDateChanges = {
   start_date?: string;
-  due_date?: string;
+  due_date?: string | null;
   schedule?: import("../../types").TaskSchedule;
 };
 export interface GanttCalendarOperation {

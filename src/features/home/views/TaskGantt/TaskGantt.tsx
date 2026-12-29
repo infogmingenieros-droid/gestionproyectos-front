@@ -5,6 +5,8 @@ import { bindGanttBarLayout } from "./ganttBarLayout";
 import { toGanttWindow } from "./ganttCalendar";
 import GanttProjectRow from "./GanttProjectRow";
 import GanttTaskNameDialog from "./GanttTaskNameDialog";
+import GanttCellEditor from "./GanttCellEditor";
+import type { CellAnchor } from "./ganttCellEdit";
 import GanttRangeDialog from "./GanttRangeDialog";
 import GanttDependencyUndo from "./GanttDependencyUndo";
 import type { RemovedGanttLink } from "./GanttDependencyUndo";
@@ -234,6 +236,7 @@ export default function TaskGantt(props: TaskGanttProps) {
     parent?: import("../../types").Task;
     start?: string;
   } | null>(null);
+  const [cell, setCell] = useState<CellAnchor | null>(null);
   const [range, setRange] = useState<{
     task: import("../../types").Task;
     anchor: GanttDateAnchor;
@@ -255,6 +258,7 @@ export default function TaskGantt(props: TaskGanttProps) {
     source: number;
     target: number;
     type: import("../../types").DependencyType;
+    previous?: import("../../types").DependencyType | null;
   } | null>(null);
   const [hintHost, setHintHost] = useState<HTMLSpanElement | null>(null);
   const fieldsTrigger = useRef<HTMLButtonElement>(null);
@@ -413,6 +417,19 @@ export default function TaskGantt(props: TaskGanttProps) {
     controls.api,
     vertical.step,
   );
+  function changeLink(
+    source: number, target: number,
+    type?: import("../../types").DependencyType,
+    previous?: import("../../types").DependencyType | null,
+  ) {
+    if (protectedView || props.actionsDisabled || linkBusy) return;
+    if (type) {
+      setCreatingLink(true);
+      setLinkCreate({ source, target, type, previous });
+    } else {
+      setLinkOperation({ source, target, autoRemove: true });
+    }
+  }
   const actions = {
     metadata: {
       tasks: byId,
@@ -423,8 +440,11 @@ export default function TaskGantt(props: TaskGanttProps) {
         !protectedView &&
         !props.actionsDisabled &&
         calendar.operations.canStart(task),
-      editDates: (task: import("../../types").Task, anchor: GanttDateAnchor) =>
-        setRange({ task, anchor }),
+      locked: protectedView,
+      busy: Boolean(props.actionsDisabled),
+      linkBusy,
+      canManage: props.project.permissions.manage,
+      edit: setCell,
     },
     canMove: treeMove.canMove,
     openTask: onOpenTask,
@@ -623,19 +643,9 @@ export default function TaskGantt(props: TaskGanttProps) {
                 onLocate={controls.locate}
                 canLink={!protectedView && !props.actionsDisabled && !linkBusy}
                 onLink={(source, target, type) => {
-                  if (!protectedView && !linkBusy && type) {
-                    setCreatingLink(true);
-                    setLinkCreate({ source, target, type });
-                  }
+                  if (type) changeLink(source, target, type);
                 }}
-                onRemove={(source, target) => {
-                  if (!protectedView && !linkBusy)
-                    setLinkOperation({
-                      source,
-                      target,
-                      autoRemove: true,
-                    });
-                }}
+                onRemove={(source, target) => changeLink(source, target)}
                 onInspect={(source, target) => {
                   if (!linkBusy) setLinkOperation({ source, target });
                 }}
@@ -676,6 +686,16 @@ export default function TaskGantt(props: TaskGanttProps) {
                 controls.toggleBranch(saved.parent_id, true);
             }}
             onClose={() => setDialog(null)}
+          />
+        )}
+        {cell && !protectedView && (
+          <GanttCellEditor
+            key={cell.taskId + cell.column}
+            anchor={cell}
+            props={props}
+            calendar={calendar.operations}
+            changeLink={changeLink}
+            onClose={() => setCell(null)}
           />
         )}
         {range && (
