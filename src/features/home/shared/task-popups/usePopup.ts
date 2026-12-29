@@ -1,9 +1,39 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 
 type Placement = "bottom" | "right";
 
-export function usePopup(placement: Placement = "bottom") {
-  const [open, setOpen] = useState(false);
+type PopupOptions = {
+  placement?: Placement;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  ignoreRefs?: Array<RefObject<HTMLElement | null>>;
+};
+
+export function usePopup(options?: Placement | PopupOptions) {
+  const config = typeof options === "string" ? { placement: options } : options;
+  const placement = config?.placement ?? "bottom";
+  const controlled = typeof config?.open === "boolean";
+  const onOpenChange = config?.onOpenChange;
+  const ignoreRefs = config?.ignoreRefs;
+
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = controlled ? (config?.open as boolean) : localOpen;
+  const openRef = useRef(open);
+  openRef.current = open;
+  const controlledRef = useRef(controlled);
+  controlledRef.current = controlled;
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
+  const ignoreRefsRef = useRef(ignoreRefs);
+  ignoreRefsRef.current = ignoreRefs;
+
+  const setOpen = useCallback((next: boolean | ((prev: boolean) => boolean)) => {
+    const value = typeof next === "function" ? next(openRef.current) : next;
+    if (!controlledRef.current) setLocalOpen(value);
+    onOpenChangeRef.current?.(value);
+  }, []);
+
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -56,9 +86,9 @@ export function usePopup(placement: Placement = "bottom") {
 
     function outside(event: MouseEvent) {
       const target = event.target as Node;
-      if (!panel.current?.contains(target) && !trigger.current?.contains(target)) {
-        setOpen(false);
-      }
+      if (panel.current?.contains(target) || trigger.current?.contains(target)) return;
+      if (ignoreRefsRef.current?.some((ref) => ref.current?.contains(target))) return;
+      setOpen(false);
     }
 
     function escape(event: KeyboardEvent) {
@@ -75,7 +105,7 @@ export function usePopup(placement: Placement = "bottom") {
       document.removeEventListener("mousedown", outside);
       document.removeEventListener("keydown", escape);
     };
-  }, [open]);
+  }, [open, setOpen]);
 
   return { open, setOpen, trigger, panel };
 }

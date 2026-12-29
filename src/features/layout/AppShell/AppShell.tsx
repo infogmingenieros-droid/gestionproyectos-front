@@ -34,7 +34,9 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
     return () => media.removeEventListener("change", sync);
   }, []);
 
+  const isManual = pathname === "/manual";
   const activeModule = useMemo(() => {
+    if (isManual) return null;
     const matched = appModules.filter((module) =>
       module.subRoutes.some((sub) =>
         Boolean(
@@ -45,15 +47,16 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
     if (matched.length === 0) return appModules[0];
     if (matched.length === 1) return matched[0];
     return matched.find((m) => m.path !== "/") || matched[0];
-  }, [pathname]);
+  }, [pathname, isManual]);
 
-  const isNavOpen = showNav && activeModule.subRoutes.length > 0;
+  const isNavOpen =
+    !isManual && showNav && !!activeModule && activeModule.subRoutes.length > 0;
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 max-md:flex-col pt-1">
+    <div className="flex h-screen w-screen overflow-hidden bg-neutral-50 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 max-md:flex-col pt-1">
       <Sidebar
         modules={appModules}
-        activePath={activeModule.path}
+        activePath={activeModule?.path ?? ""}
         user={user}
         onLogout={onLogout}
       />
@@ -70,7 +73,7 @@ export default function AppShell({ user, onLogout }: AppShellProps) {
               <>
                 <QuickTasks key={user.id} userId={user.id} />
                 <div className="flex min-h-0 min-w-0 flex-1">
-                  {isNavOpen && (
+                  {isNavOpen && activeModule && (
                     <SectionNav
                       activeModule={activeModule}
                       pathname={pathname}

@@ -5,10 +5,11 @@ import InviteButton from "./InviteButton/InviteButton";
 import SidebarCreateMenu from "./SidebarCreateMenu/SidebarCreateMenu";
 import LogoutIcon from "../../../shared/icons/LogoutIcon";
 import SettingsIcon from "../../../shared/icons/SettingsIcon";
+import FileIcon from "../../../shared/icons/FileIcon";
 import type { NavModule } from "../../../routes";
 import SettingsModal from "../../SettingsModal/SettingsModal";
 import ConfirmModal from "../../../shared/components/ConfirmModal/ConfirmModal";
-import gmLogoSmall from "../../../assets/gm-logo-small.png";
+import gmLogoSmall from "../../../assets/gm-logo-small.webp";
 
 interface SidebarProps {
   modules: NavModule[];
@@ -69,6 +70,18 @@ export default function Sidebar({
       </nav>
 
       <InviteButton canManage={canManage} />
+
+      <Link
+        to="/manual"
+        aria-label="Manual de usuario"
+        className={`sidebar-item ${
+          activePath === ""
+            ? "border-neutral-200 bg-white text-neutral-800 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
+            : ""
+        }`}
+      >
+        <FileIcon className="size-4.5 shrink-0" />
+      </Link>
 
       <button
         type="button"
