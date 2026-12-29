@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
 type Placement = "bottom" | "right";
@@ -20,13 +20,16 @@ export function usePopup(options?: Placement | PopupOptions) {
   const [localOpen, setLocalOpen] = useState(false);
   const open = controlled ? (config?.open as boolean) : localOpen;
   const openRef = useRef(open);
-  openRef.current = open;
   const controlledRef = useRef(controlled);
-  controlledRef.current = controlled;
   const onOpenChangeRef = useRef(onOpenChange);
-  onOpenChangeRef.current = onOpenChange;
   const ignoreRefsRef = useRef(ignoreRefs);
-  ignoreRefsRef.current = ignoreRefs;
+
+  useEffect(() => {
+    openRef.current = open;
+    controlledRef.current = controlled;
+    onOpenChangeRef.current = onOpenChange;
+    ignoreRefsRef.current = ignoreRefs;
+  });
 
   const setOpen = useCallback((next: boolean | ((prev: boolean) => boolean)) => {
     const value = typeof next === "function" ? next(openRef.current) : next;
@@ -83,27 +86,24 @@ export function usePopup(options?: Placement | PopupOptions) {
 
   useEffect(() => {
     if (!open) return;
-
-    function outside(event: MouseEvent) {
-      const target = event.target as Node;
-      if (panel.current?.contains(target) || trigger.current?.contains(target)) return;
-      if (ignoreRefsRef.current?.some((ref) => ref.current?.contains(target))) return;
+    function handleClick(e: MouseEvent) {
+      const target = e.target as Node;
+      if (trigger.current?.contains(target) || panel.current?.contains(target)) {
+        return;
+      }
+      if (ignoreRefsRef.current?.some((ref) => ref.current?.contains(target))) {
+        return;
+      }
       setOpen(false);
     }
-
-    function escape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-        trigger.current?.focus();
-      }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
     }
-
-    document.addEventListener("mousedown", outside);
-    document.addEventListener("keydown", escape);
-
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
     return () => {
-      document.removeEventListener("mousedown", outside);
-      document.removeEventListener("keydown", escape);
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
     };
   }, [open, setOpen]);
 
